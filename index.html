@@ -43,6 +43,7 @@
       position: relative; isolation: isolate; width: min(1120px,calc(100% - 36px));
       margin: 28px auto; border: 1px solid var(--line); background: var(--panel);
       box-shadow: 0 0 0 1px rgba(57,255,120,.12),0 0 34px rgba(57,255,120,.13);
+      transform-origin: center;
     }
     .shell::before {
       content: ""; position: absolute; z-index: -1; inset: 7px; border: 1px solid rgba(57,255,120,.16);
@@ -127,6 +128,25 @@
       animation: terminal-blink 1.2s steps(2,end) infinite;
     }
 
+    /* Occasional signal-glitch effect for the main layout. */
+    body.layout-glitch .shell {
+      animation: layout-jolt 180ms steps(2,end);
+      filter: contrast(1.18) brightness(1.08);
+    }
+    body.layout-glitch .topbar,
+    body.layout-glitch .controls,
+    body.layout-glitch .screen-frame {
+      animation: layout-slice 180ms steps(2,end);
+    }
+    body.layout-glitch .brand-mark {
+      text-shadow: 5px 0 #b5ffd0,-5px 0 #009d48,0 0 12px var(--matrix);
+    }
+    body.layout-glitch::after {
+      content: ""; position: fixed; z-index: 19; left: 0; right: 0; top: 24%; height: 3px;
+      pointer-events: none; background: rgba(164,255,188,.55);
+      box-shadow: 0 46vh 0 rgba(57,255,120,.18),0 68vh 0 rgba(164,255,188,.12);
+    }
+
     /* Matrix-inspired site startup overlay: original CSS/canvas artwork. */
     .startup-screen {
       position: fixed; z-index: 100000; inset: 0; display: grid; place-items: center;
@@ -183,6 +203,8 @@
     @keyframes prompt-blink { to { opacity: .35; } }
     @keyframes disk-insert { 0% { transform: translateY(-100px); } 15% { transform: translateY(-100px); } 72% { transform: translateY(28px); } 82% { transform: translateY(22px); } 92%,100% { transform: translateY(36px); } }
     @keyframes drive-blink { 50% { background: var(--yellow); } }
+    @keyframes layout-jolt { 0% { transform: translateX(0); } 20% { transform: translateX(-5px); } 40% { transform: translateX(4px) skewX(.4deg); } 70% { transform: translateX(-2px); } 100% { transform: translateX(0); } }
+    @keyframes layout-slice { 0%,100% { clip-path: inset(0); transform: translateX(0); } 35% { clip-path: inset(8% 0 64% 0); transform: translateX(3px); } 65% { clip-path: inset(58% 0 12% 0); transform: translateX(-4px); } }
     @media (prefers-reduced-motion: reduce) {
       #game:empty::before { animation: none; }
       .startup-screen,.startup-screen * { animation: none !important; transition-duration: .15s !important; }
@@ -190,6 +212,11 @@
       .floppy,.drive-light { animation: none; }
       .floppy { transform: translateY(36px); }
       .disk-insert,.disk-scene,.boot-message { transition: none; }
+      body.layout-glitch .shell,
+      body.layout-glitch .topbar,
+      body.layout-glitch .controls,
+      body.layout-glitch .screen-frame,
+      body.layout-glitch::after { animation: none; filter: none; }
     }
     @media (max-width: 760px) {
       .shell { width: min(100% - 20px,1120px); margin: 12px auto 24px; }
@@ -278,6 +305,24 @@
       skipButton.addEventListener("click",closeStartup);
       window.addEventListener("keydown",event => { if (event.key === "Enter" || event.key === "Escape") closeStartup(); },{ once: true });
       window.setTimeout(closeStartup,reducedMotion ? 500 : 4200);
+
+      // Rare, brief layout glitches after startup. They never affect emulator input.
+      if (!reducedMotion) {
+        let glitchTimer;
+        function scheduleLayoutGlitch() {
+          const delay = 7000 + Math.random() * 14000;
+          glitchTimer = window.setTimeout(() => {
+            document.body.classList.add("layout-glitch");
+            window.setTimeout(() => document.body.classList.remove("layout-glitch"), 180);
+            scheduleLayoutGlitch();
+          }, delay);
+        }
+        window.setTimeout(scheduleLayoutGlitch, 5000);
+        document.addEventListener("visibilitychange",() => {
+          if (document.hidden) window.clearTimeout(glitchTimer);
+          else scheduleLayoutGlitch();
+        });
+      }
     })();
 
     const DATA_PATH = "https://cdn.emulatorjs.org/stable/data/";
