@@ -299,13 +299,14 @@
           <option value="snes">SNES</option>
           <option value="gba">Game Boy Advance</option>
           <option value="gb">Game Boy / Game Boy Color</option>
+          <option value="n64">Nintendo 64 (RetroArch)</option>
         </select>
 
         <label for="rom">Choose a game file</label>
         <input
           id="rom"
           type="file"
-          accept=".nes,.fds,.smc,.sfc,.gba,.gb,.gbc"
+          accept=".nes,.fds,.smc,.sfc,.gba,.gb,.gbc,.z64,.n64,.v64,.bin,.u1,.ndd"
         >
 
         <p id="status" role="status" aria-live="polite">Choose a console, then select a game file.</p>
@@ -330,7 +331,8 @@
       nes: ["nes", "fds"],
       snes: ["smc", "sfc"],
       gba: ["gba"],
-      gb: ["gb", "gbc"]
+      gb: ["gb", "gbc"],
+      n64: ["z64", "n64", "v64", "bin", "u1", "ndd"]
     };
 
     romInput.addEventListener("change", () => {
