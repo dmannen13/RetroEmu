@@ -45,6 +45,9 @@
       z-index: 10;
     }
 
+    /* Avoid compositing the decorative overlay above the emulator while it runs. */
+    body.emulator-active::before { display: none; }
+
     .shell {
       width: min(1040px, calc(100% - 32px));
       margin: 28px auto;
@@ -355,6 +358,7 @@
       }
 
       emulatorStarted = true;
+      document.body.classList.add("emulator-active");
       romInput.disabled = true;
       coreSelect.disabled = true;
       status.textContent = `Loading ${rom.name}…`;
@@ -364,12 +368,16 @@
       window.EJS_gameName = rom.name;
       window.EJS_gameUrl = rom;
       window.EJS_pathtodata = DATA_PATH;
+      // EmulatorJS can use threaded core builds only on cross-origin-isolated pages.
+      window.EJS_threads = window.crossOriginIsolated === true
+        && typeof SharedArrayBuffer !== "undefined";
 
       const loader = document.createElement("script");
       loader.src = DATA_PATH + "loader.js";
       loader.onerror = () => {
         status.textContent = "Could not load EmulatorJS. Check your internet connection and try reloading the page.";
         emulatorStarted = false;
+        document.body.classList.remove("emulator-active");
         romInput.disabled = false;
         coreSelect.disabled = false;
       };
