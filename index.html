@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>RetroEmu — Browser Emulator</title>
+  <title>RetroEmu — PlayStation 1 Emulator</title>
   <style>
     :root {
       --ink: #17131f; --cream: #f7edcf; --orange: #ff8a32;
@@ -55,18 +55,17 @@
       font-size: 20px; letter-spacing: 2px; text-transform: uppercase;
     }
     label { display: block; margin: 15px 0 7px; font-size: 12px; font-weight: 900; letter-spacing: 1px; text-transform: uppercase; }
-    select,input[type="file"] {
+    input[type="file"] {
       width: 100%; min-height: 43px; border: 3px solid var(--ink); border-radius: 0;
       background: var(--cream); color: var(--ink); font-family: inherit;
-      font-weight: 900; box-shadow: 4px 4px 0 var(--ink);
+      font-weight: 900; box-shadow: 4px 4px 0 var(--ink); padding: 6px; font-size: 11px;
     }
-    select { padding: 8px; cursor: pointer; }
-    input[type="file"] { padding: 6px; font-size: 11px; }
     input[type="file"]::file-selector-button {
       min-height: 28px; margin-right: 8px; border: 0; border-right: 2px solid var(--ink);
       background: var(--pink); color: var(--ink); font-family: inherit; font-weight: 900; cursor: pointer;
     }
-    select:disabled,input:disabled { cursor: not-allowed; opacity: .65; }
+    input:disabled { cursor: not-allowed; opacity: .65; }
+    .hint { margin: 14px 0 0; font-size: 11px; line-height: 1.45; font-weight: 700; }
     #status {
       min-height: 58px; margin: 18px 0 0; padding: 10px; border: 3px solid var(--ink);
       background: var(--yellow); font-size: 12px; line-height: 1.35; box-shadow: 4px 4px 0 var(--ink);
@@ -78,18 +77,16 @@
     .screen-frame { padding: 12px; border: 4px solid var(--ink); background: #bfc3ba; box-shadow: 6px 6px 0 var(--red),10px 10px 0 var(--ink); }
     #game {
       position: relative; width: 100%; height: clamp(360px,65vh,640px); min-height: 0;
-      border: 3px solid var(--ink);
-      background: linear-gradient(rgba(88,215,208,.04) 50%,transparent 50%),var(--screen);
+      border: 3px solid var(--ink); background: linear-gradient(rgba(88,215,208,.04) 50%,transparent 50%),var(--screen);
       background-size: 100% 4px; overflow: hidden; contain: layout paint size;
     }
     #game iframe,#game canvas { max-width: 100%; max-height: 100%; }
     #game:empty::before {
-      content: "INSERT GAME"; display: grid; place-items: center; height: 100%; color: var(--cyan);
+      content: "INSERT PS1 DISC"; display: grid; place-items: center; height: 100%; color: var(--cyan);
       font-family: Impact,Haettenschweiler,"Arial Black",sans-serif;
       font-size: clamp(30px,7vw,64px); letter-spacing: 5px;
       text-shadow: 4px 4px 0 var(--pink); animation: blink 1.2s steps(2,end) infinite;
     }
-    /* Original loading artwork only; the actual game title screen comes from the ROM. */
     .disk-insert {
       position: absolute; z-index: 99999; inset: 0; display: grid; place-items: center;
       overflow: hidden; background: rgba(16,21,28,.98); pointer-events: none;
@@ -130,26 +127,18 @@
     }
     .boot-message {
       position: absolute; inset: 0; z-index: 2; display: grid; place-items: center;
-      padding: 20px; color: var(--cyan); background: var(--screen); opacity: 0;
+      padding: 20px; color: var(--yellow); background: #251b3b; opacity: 0;
       visibility: hidden; text-align: center; transition: opacity .5s ease;
     }
     .boot-message.is-visible { opacity: 1; visibility: visible; }
-    .boot-message[data-core="snes"] { color: var(--yellow); background: #251b3b; }
-    .boot-message[data-core="gba"] { color: #b8d7ff; background: #14213b; }
-    .boot-message[data-core="nds"] { color: #fff; background: #28334b; }
-    .boot-message[data-core="gb"] { color: #b8d87a; background: #263b25; }
-    .boot-message[data-core="n64"] { color: #ffbd74; background: #241e39; }
     .boot-content { width: min(430px,100%); padding: 28px 16px; border: 3px solid currentColor; box-shadow: 8px 8px 0 var(--pink); }
     .boot-console { display: block; margin-bottom: 12px; font-size: clamp(28px,7vw,48px); font-weight: 900; letter-spacing: 4px; text-shadow: 4px 4px 0 rgba(240,91,163,.65); }
     .boot-caption { margin: 0; font-size: 12px; font-weight: 900; letter-spacing: 2px; line-height: 1.6; }
     @keyframes blink { 50% { opacity: .45; } }
     @keyframes disk-insert {
-      0% { transform: translateY(-100px); }
-      15% { transform: translateY(-100px); }
-      72% { transform: translateY(28px); }
-      82% { transform: translateY(22px); }
-      92% { transform: translateY(36px); }
-      100% { transform: translateY(36px); }
+      0% { transform: translateY(-100px); } 15% { transform: translateY(-100px); }
+      72% { transform: translateY(28px); } 82% { transform: translateY(22px); }
+      92% { transform: translateY(36px); } 100% { transform: translateY(36px); }
     }
     @keyframes drive-blink { 50% { background: var(--yellow); } }
     @media (prefers-reduced-motion: reduce) {
@@ -173,45 +162,35 @@
 <body>
   <main class="shell">
     <header class="topbar">
-      <div class="brand"><div class="brand-mark" aria-hidden="true">R</div><h1>RetroEmu</h1></div>
-      <div class="power"><span class="power-light" aria-hidden="true"></span><span>POWER ON</span></div>
+      <div class="brand"><div class="brand-mark" aria-hidden="true">P</div><h1>RetroEmu</h1></div>
+      <div class="power"><span class="power-light" aria-hidden="true"></span><span>PS1 POWER ON</span></div>
     </header>
     <div class="console">
       <aside class="controls">
-        <h2 class="panel-title">Game Setup</h2>
-        <label for="core">Console</label>
-        <select id="core">
-          <option value="nes">NES</option><option value="snes">SNES</option>
-          <option value="gba">Game Boy Advance</option><option value="nds">Nintendo DS (RetroArch)</option>
-          <option value="gb">Game Boy / Game Boy Color</option><option value="n64">Nintendo 64 (RetroArch)</option>
-        </select>
-        <label for="rom">Choose a game file</label>
-        <input id="rom" type="file" accept=".nes,.fds,.smc,.sfc,.gba,.nds,.gb,.gbc,.z64,.n64,.v64,.bin,.u1,.ndd">
-        <p id="status" role="status" aria-live="polite">Choose a console, then select a game file.</p>
+        <h2 class="panel-title">PlayStation Setup</h2>
+        <label for="rom">Choose a PS1 game</label>
+        <input id="rom" type="file" accept=".cue,.chd,.iso,.pbp,.m3u,.zip,.bin">
+        <label for="bios">Optional PS1 BIOS</label>
+        <input id="bios" type="file" accept=".bin">
+        <p class="hint">For CUE/BIN games, select a ZIP containing the CUE sheet and every referenced BIN track.</p>
+        <p id="status" role="status" aria-live="polite">Select a PlayStation 1 game file.</p>
       </aside>
-      <section class="screen-area" aria-label="Emulator screen">
+      <section class="screen-area" aria-label="PlayStation 1 emulator screen">
         <div class="screen-frame"><div id="game"></div></div>
       </section>
     </div>
   </main>
   <script>
     const DATA_PATH = "https://cdn.emulatorjs.org/stable/data/";
-    const coreSelect = document.querySelector("#core");
     const romInput = document.querySelector("#rom");
+    const biosInput = document.querySelector("#bios");
     const status = document.querySelector("#status");
     const gameScreen = document.querySelector("#game");
     let emulatorStarted = false;
 
-    const supportedExtensions = {
-      nes: ["nes", "fds"], snes: ["smc", "sfc"], gba: ["gba"],
-      nds: ["nds"], gb: ["gb", "gbc"], n64: ["z64", "n64", "v64", "bin", "u1", "ndd"]
-    };
-    const consoleNames = {
-      nes: "NES", snes: "SUPER NINTENDO", gba: "GAME BOY ADVANCE",
-      nds: "NINTENDO DS", gb: "GAME BOY", n64: "NINTENDO 64"
-    };
+    const supportedExtensions = ["cue", "chd", "iso", "pbp", "m3u", "zip", "bin"];
 
-    function showDiskInsertion(core) {
+    function showDiskInsertion() {
       const overlay = document.createElement("div");
       overlay.className = "disk-insert";
       overlay.setAttribute("aria-hidden", "true");
@@ -219,10 +198,10 @@
         <div class="disk-scene">
           <div class="floppy"></div>
           <div class="disk-drive"><div class="drive-slot"></div><span class="drive-light"></span></div>
-          <p class="disk-caption">INSERTING GAME</p>
+          <p class="disk-caption">INSERTING PS1 DISC</p>
         </div>
-        <div class="boot-message" data-core="${core}">
-          <div class="boot-content"><strong class="boot-console">${consoleNames[core]}</strong>
+        <div class="boot-message">
+          <div class="boot-content"><strong class="boot-console">PLAYSTATION</strong>
             <p class="boot-caption">STARTING YOUR GAME…</p></div>
         </div>`;
       gameScreen.appendChild(overlay);
@@ -232,8 +211,6 @@
       const diskDuration = reducedMotion ? 100 : 4400;
       const bootDuration = reducedMotion ? 1800 : 5000;
 
-      // Explicit stage changes keep the console card visible even if the emulator
-      // inserts its canvas while the intro is playing.
       window.setTimeout(() => {
         diskScene.classList.add("is-hidden");
         bootMessage.classList.add("is-visible");
@@ -252,40 +229,41 @@
         status.textContent = "To load a different game, reload this page first.";
         return;
       }
+
       const extension = rom.name.split(".").pop().toLowerCase();
-      const core = coreSelect.value;
-      if (!supportedExtensions[core].includes(extension)) {
-        status.textContent = `That file does not look like a ${core.toUpperCase()} game. Choose a matching console or game file.`;
+      if (!supportedExtensions.includes(extension)) {
+        status.textContent = "That file is not a supported PlayStation 1 disc format. Choose CUE, CHD, ISO, PBP, M3U, BIN, or ZIP.";
         romInput.value = "";
         return;
       }
+
       emulatorStarted = true;
       document.body.classList.add("emulator-active");
       romInput.disabled = true;
-      coreSelect.disabled = true;
+      biosInput.disabled = true;
       status.textContent = `Loading ${rom.name}…`;
-      const insertionOverlay = showDiskInsertion(core);
+      const insertionOverlay = showDiskInsertion();
 
       window.EJS_player = "#game";
-      window.EJS_core = core;
+      window.EJS_core = "psx";
       window.EJS_gameName = rom.name;
       window.EJS_gameUrl = rom;
+      window.EJS_biosUrl = biosInput.files[0] || "";
       window.EJS_pathtodata = DATA_PATH;
-      window.EJS_threads = window.crossOriginIsolated === true
-        && typeof SharedArrayBuffer !== "undefined";
+      window.EJS_threads = false;
 
       const loader = document.createElement("script");
       loader.src = DATA_PATH + "loader.js";
       loader.onerror = () => {
         insertionOverlay.remove();
-        status.textContent = "Could not load EmulatorJS. Check your internet connection and try reloading the page.";
+        status.textContent = "Could not load EmulatorJS. Check your internet connection and reload the page.";
         emulatorStarted = false;
         document.body.classList.remove("emulator-active");
         romInput.disabled = false;
-        coreSelect.disabled = false;
+        biosInput.disabled = false;
       };
       loader.onload = () => {
-        status.textContent = "Emulator loaded. The selected game's own title/start screen will appear as it boots.";
+        status.textContent = "Emulator loaded. The selected game's title/start screen will appear as it boots.";
       };
       document.body.appendChild(loader);
     });
