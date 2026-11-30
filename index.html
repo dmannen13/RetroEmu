@@ -79,3 +79,39 @@
   </script>
 </body>
 </html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GBA Emulator</title>
+  <style>
+    body { font-family: sans-serif; margin: 2rem; }
+    #game { width: 100%; min-height: 480px; }
+  </style>
+</head>
+<body>
+  <h1>Play a GBA game</h1>
+  <input id="rom" type="file" accept=".gba">
+  <div id="game"></div>
+
+  <script>
+    const dataPath = "https://cdn.emulatorjs.org/stable/data/";
+
+    document.querySelector("#rom").addEventListener("change", (event) => {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      window.EJS_player = "#game";
+      window.EJS_core = "gba";
+      window.EJS_gameName = file.name;
+      window.EJS_gameUrl = file;
+      window.EJS_pathtodata = dataPath;
+
+      const loader = document.createElement("script");
+      loader.src = dataPath + "loader.js";
+      document.body.appendChild(loader);
+    });
+  </script>
+</body>
+</html>
