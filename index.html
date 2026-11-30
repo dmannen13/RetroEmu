@@ -89,19 +89,22 @@
       font-size: clamp(30px,7vw,64px); letter-spacing: 5px;
       text-shadow: 4px 4px 0 var(--pink); animation: blink 1.2s steps(2,end) infinite;
     }
-    /* The overlay is a loading animation, not a recreation of a copyrighted console/game screen. */
+    /* Original loading artwork only; the actual game title screen comes from the ROM. */
     .disk-insert {
-      position: absolute; z-index: 5; inset: 0; display: grid; place-items: center; overflow: hidden;
-      background: rgba(16,21,28,.97); animation: overlay-out .5s ease-in 8.5s forwards;
+      position: absolute; z-index: 99999; inset: 0; display: grid; place-items: center;
+      overflow: hidden; background: rgba(16,21,28,.98); pointer-events: none;
+      opacity: 1; transition: opacity .5s ease;
     }
+    .disk-insert.is-done { opacity: 0; }
     .disk-scene {
       position: relative; display: grid; justify-items: center; width: min(280px,86%);
-      padding-top: 40px; text-align: center; animation: disk-scene-out .35s ease-in 3.5s forwards;
+      padding-top: 40px; text-align: center; transition: opacity .35s ease;
     }
+    .disk-scene.is-hidden { opacity: 0; }
     .floppy {
       position: absolute; z-index: 2; top: 0; width: 70px; height: 82px;
       border: 4px solid var(--ink); background: var(--pink); box-shadow: 4px 4px 0 rgba(0,0,0,.55);
-      animation: disk-insert 2.4s cubic-bezier(.55,0,.75,.35) .3s forwards;
+      animation: disk-insert 4s cubic-bezier(.45,.05,.55,.95) .2s both;
     }
     .floppy::before {
       content: ""; position: absolute; top: 0; left: 10px; width: 39px; height: 24px;
@@ -119,7 +122,7 @@
     .drive-light {
       position: absolute; right: 18px; bottom: 17px; width: 10px; height: 10px;
       border: 2px solid var(--ink); border-radius: 50%; background: var(--red);
-      animation: drive-blink .45s steps(2,end) 1.4s 5;
+      animation: drive-blink .5s steps(2,end) 1s infinite;
     }
     .disk-caption {
       margin: 22px 0 0; color: var(--cyan); font-family: Impact,Haettenschweiler,"Arial Black",sans-serif;
@@ -127,9 +130,10 @@
     }
     .boot-message {
       position: absolute; inset: 0; z-index: 2; display: grid; place-items: center;
-      padding: 20px; color: var(--cyan); background: var(--screen); opacity: 0; text-align: center;
-      animation: splash-reveal .6s steps(5,end) 3.6s forwards;
+      padding: 20px; color: var(--cyan); background: var(--screen); opacity: 0;
+      visibility: hidden; text-align: center; transition: opacity .5s ease;
     }
+    .boot-message.is-visible { opacity: 1; visibility: visible; }
     .boot-message[data-core="snes"] { color: var(--yellow); background: #251b3b; }
     .boot-message[data-core="gba"] { color: #b8d7ff; background: #14213b; }
     .boot-message[data-core="nds"] { color: #fff; background: #28334b; }
@@ -140,22 +144,19 @@
     .boot-caption { margin: 0; font-size: 12px; font-weight: 900; letter-spacing: 2px; line-height: 1.6; }
     @keyframes blink { 50% { opacity: .45; } }
     @keyframes disk-insert {
-      0% { transform: translateY(-42px); }
-      68% { transform: translateY(36px); }
-      78% { transform: translateY(28px); }
-      90% { transform: translateY(38px); }
-      95% { transform: translateY(35px); }
-      100% { transform: translateY(38px); }
+      0% { transform: translateY(-100px); }
+      15% { transform: translateY(-100px); }
+      72% { transform: translateY(28px); }
+      82% { transform: translateY(22px); }
+      92% { transform: translateY(36px); }
+      100% { transform: translateY(36px); }
     }
     @keyframes drive-blink { 50% { background: var(--yellow); } }
-    @keyframes disk-scene-out { to { opacity: 0; visibility: hidden; } }
-    @keyframes splash-reveal { to { opacity: 1; } }
-    @keyframes overlay-out { to { opacity: 0; visibility: hidden; } }
     @media (prefers-reduced-motion: reduce) {
       #game:empty::before { animation: none; }
-      .disk-insert,.floppy,.drive-light,.disk-scene,.boot-message { animation: none; }
-      .disk-scene { display: none; }
-      .boot-message { opacity: 1; }
+      .floppy,.drive-light { animation: none; }
+      .floppy { transform: translateY(36px); }
+      .disk-insert,.disk-scene,.boot-message { transition: none; }
     }
     @media (max-width: 760px) {
       .shell { width: min(100% - 20px,1040px); margin: 12px auto 24px; box-shadow: 6px 6px 0 var(--pink),10px 10px 0 var(--ink); }
@@ -221,18 +222,26 @@
           <p class="disk-caption">INSERTING GAME</p>
         </div>
         <div class="boot-message" data-core="${core}">
-          <div class="boot-content">
-            <strong class="boot-console">${consoleNames[core]}</strong>
-            <p class="boot-caption">LOADING YOUR GAME…</p>
-          </div>
+          <div class="boot-content"><strong class="boot-console">${consoleNames[core]}</strong>
+            <p class="boot-caption">STARTING YOUR GAME…</p></div>
         </div>`;
       gameScreen.appendChild(overlay);
+      const diskScene = overlay.querySelector(".disk-scene");
+      const bootMessage = overlay.querySelector(".boot-message");
       const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      const removeOverlay = () => overlay.remove();
-      overlay.addEventListener("animationend", event => {
-        if (event.animationName === "overlay-out") removeOverlay();
-      });
-      window.setTimeout(removeOverlay, reducedMotion ? 1800 : 9500);
+      const diskDuration = reducedMotion ? 100 : 4400;
+      const bootDuration = reducedMotion ? 1800 : 5000;
+
+      // Explicit stage changes keep the console card visible even if the emulator
+      // inserts its canvas while the intro is playing.
+      window.setTimeout(() => {
+        diskScene.classList.add("is-hidden");
+        bootMessage.classList.add("is-visible");
+      }, diskDuration);
+      window.setTimeout(() => {
+        overlay.classList.add("is-done");
+        window.setTimeout(() => overlay.remove(), 550);
+      }, diskDuration + bootDuration);
       return overlay;
     }
 
