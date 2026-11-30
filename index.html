@@ -67,6 +67,7 @@
       background: var(--pink); color: var(--ink); font-family: inherit; font-weight: 900; cursor: pointer;
     }
     select:disabled,input:disabled { cursor: not-allowed; opacity: .65; }
+    .help-text { margin: 7px 0 0; font-size: 11px; line-height: 1.4; }
     #status {
       min-height: 58px; margin: 18px 0 0; padding: 10px; border: 3px solid var(--ink);
       background: var(--yellow); font-size: 12px; line-height: 1.35; box-shadow: 4px 4px 0 var(--ink);
@@ -139,6 +140,7 @@
     .boot-message[data-core="nds"] { color: #fff; background: #28334b; }
     .boot-message[data-core="gb"] { color: #b8d87a; background: #263b25; }
     .boot-message[data-core="n64"] { color: #ffbd74; background: #241e39; }
+    .boot-message[data-core="psx"] { color: #d7d9e8; background: #171a29; }
     .boot-content { width: min(430px,100%); padding: 28px 16px; border: 3px solid currentColor; box-shadow: 8px 8px 0 var(--pink); }
     .boot-console { display: block; margin-bottom: 12px; font-size: clamp(28px,7vw,48px); font-weight: 900; letter-spacing: 4px; text-shadow: 4px 4px 0 rgba(240,91,163,.65); }
     .boot-caption { margin: 0; font-size: 12px; font-weight: 900; letter-spacing: 2px; line-height: 1.6; }
@@ -184,9 +186,15 @@
           <option value="nes">NES</option><option value="snes">SNES</option>
           <option value="gba">Game Boy Advance</option><option value="nds">Nintendo DS (RetroArch)</option>
           <option value="gb">Game Boy / Game Boy Color</option><option value="n64">Nintendo 64 (RetroArch)</option>
+          <option value="psx">PlayStation (PS1)</option>
         </select>
         <label for="rom">Choose a game file</label>
-        <input id="rom" type="file" accept=".nes,.fds,.smc,.sfc,.gba,.nds,.gb,.gbc,.z64,.n64,.v64,.bin,.u1,.ndd">
+        <input id="rom" type="file" accept=".nes,.fds,.smc,.sfc,.gba,.nds,.gb,.gbc,.z64,.n64,.v64,.bin,.u1,.ndd,.cue,.iso,.img,.chd">
+        <div id="psx-bios-control" hidden>
+          <label for="psx-bios">PlayStation BIOS (.bin)</label>
+          <input id="psx-bios" type="file" accept=".bin">
+          <p class="help-text">Select your own legally obtained PS1 BIOS file. EmulatorJS does not include one.</p>
+        </div>
         <p id="status" role="status" aria-live="polite">Choose a console, then select a game file.</p>
       </aside>
       <section class="screen-area" aria-label="Emulator screen">
@@ -198,19 +206,25 @@
     const DATA_PATH = "https://cdn.emulatorjs.org/stable/data/";
     const coreSelect = document.querySelector("#core");
     const romInput = document.querySelector("#rom");
+    const biosInput = document.querySelector("#psx-bios");
+    const biosControl = document.querySelector("#psx-bios-control");
     const status = document.querySelector("#status");
-    const gameScreen = document.querySelector("#game");
     const screenFrame = document.querySelector(".screen-frame");
     let emulatorStarted = false;
 
     const supportedExtensions = {
       nes: ["nes", "fds"], snes: ["smc", "sfc"], gba: ["gba"],
-      nds: ["nds"], gb: ["gb", "gbc"], n64: ["z64", "n64", "v64", "bin", "u1", "ndd"]
+      nds: ["nds"], gb: ["gb", "gbc"], n64: ["z64", "n64", "v64", "bin", "u1", "ndd"],
+      psx: ["bin", "cue", "iso", "img", "chd"]
     };
     const consoleNames = {
       nes: "NES", snes: "SUPER NINTENDO", gba: "GAME BOY ADVANCE",
-      nds: "NINTENDO DS", gb: "GAME BOY", n64: "NINTENDO 64"
+      nds: "NINTENDO DS", gb: "GAME BOY", n64: "NINTENDO 64", psx: "PLAYSTATION"
     };
+
+    coreSelect.addEventListener("change", () => {
+      biosControl.hidden = coreSelect.value !== "psx";
+    });
 
     function showDiskInsertion(core) {
       const overlay = document.createElement("div");
@@ -261,10 +275,20 @@
         romInput.value = "";
         return;
       }
+      if (core === "psx" && !biosInput.files[0]) {
+        status.textContent = "Select your own PlayStation BIOS (.bin) before loading a PS1 game.";
+        return;
+      }
+      if (core === "psx" && !biosInput.files[0].name.toLowerCase().endsWith(".bin")) {
+        status.textContent = "The PlayStation BIOS must be a .bin file.";
+        biosInput.value = "";
+        return;
+      }
       emulatorStarted = true;
       document.body.classList.add("emulator-active");
       romInput.disabled = true;
       coreSelect.disabled = true;
+      biosInput.disabled = true;
       status.textContent = `Loading ${rom.name}…`;
       const insertionOverlay = showDiskInsertion(core);
 
@@ -273,6 +297,7 @@
       window.EJS_gameName = rom.name;
       window.EJS_gameUrl = rom;
       window.EJS_pathtodata = DATA_PATH;
+      if (core === "psx") window.EJS_biosUrl = biosInput.files[0];
       window.EJS_threads = window.crossOriginIsolated === true
         && typeof SharedArrayBuffer !== "undefined";
 
@@ -285,6 +310,7 @@
         document.body.classList.remove("emulator-active");
         romInput.disabled = false;
         coreSelect.disabled = false;
+        biosInput.disabled = false;
       };
       loader.onload = () => {
         status.textContent = "Emulator loaded. The selected game's own title/start screen will appear as it boots.";
