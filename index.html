@@ -1,1 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Browser Emulator</title>
+  <style>
+    body {
+      max-width: 960px;
+      margin: 40px auto;
+      padding: 0 20px;
+      font-family: system-ui, sans-serif;
+    }
 
+    label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: bold;
+    }
+
+    select,
+    input {
+      margin-bottom: 16px;
+    }
+
+    #game {
+      margin-top: 20px;
+      min-height: 300px;
+    }
+  </style>
+</head>
+<body>
+  <h1>Browser Emulator</h1>
+
+  <label for="core">Console</label>
+  <select id="core">
+    <option value="nes">NES</option>
+    <option value="snes">SNES</option>
+    <option value="gba">Game Boy Advance</option>
+    <option value="gb">Game Boy</option>
+  </select>
+
+  <label for="rom">Choose a legally obtained ROM</label>
+  <input id="rom" type="file">
+
+  <div id="game"></div>
+
+  <script>
+    const coreSelect = document.querySelector("#core");
+    const romInput = document.querySelector("#rom");
+
+    romInput.addEventListener("change", () => {
+      const rom = romInput.files[0];
+
+      if (!rom) {
+        return;
+      }
+
+      window.EJS_player = "#game";
+      window.EJS_core = coreSelect.value;
+      window.EJS_gameUrl = rom;
+      window.EJS_pathtodata =
+        "https://cdn.emulatorjs.org/stable/data/";
+
+      // Loader.js should only be added after a ROM has been selected.
+      const oldLoader = document.querySelector("#emulatorjs-loader");
+      if (oldLoader) {
+        oldLoader.remove();
+        location.reload();
+        return;
+      }
+
+      const loader = document.createElement("script");
+      loader.id = "emulatorjs-loader";
+      loader.src =
+        "https://cdn.emulatorjs.org/stable/data/loader.js";
+      document.body.appendChild(loader);
+    });
+  </script>
+</body>
+</html>
