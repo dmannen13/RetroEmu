@@ -75,7 +75,7 @@
       min-width: 0; padding: 20px;
       background: radial-gradient(circle at 20% 20%,rgba(255,255,255,.08),transparent 20%),#312c43;
     }
-    .screen-frame { padding: 12px; border: 4px solid var(--ink); background: #bfc3ba; box-shadow: 6px 6px 0 var(--red),10px 10px 0 var(--ink); }
+    .screen-frame { position: relative; padding: 12px; border: 4px solid var(--ink); background: #bfc3ba; box-shadow: 6px 6px 0 var(--red),10px 10px 0 var(--ink); }
     #game {
       position: relative; width: 100%; height: clamp(360px,65vh,640px); min-height: 0;
       border: 3px solid var(--ink);
@@ -91,7 +91,7 @@
     }
     /* Original loading artwork only; the actual game title screen comes from the ROM. */
     .disk-insert {
-      position: absolute; z-index: 99999; inset: 0; display: grid; place-items: center;
+      position: absolute; z-index: 99999; inset: 15px; display: grid; place-items: center;
       overflow: hidden; background: rgba(16,21,28,.98); pointer-events: none;
       opacity: 1; transition: opacity .5s ease;
     }
@@ -104,7 +104,7 @@
     .floppy {
       position: absolute; z-index: 2; top: 0; width: 70px; height: 82px;
       border: 4px solid var(--ink); background: var(--pink); box-shadow: 4px 4px 0 rgba(0,0,0,.55);
-      animation: disk-insert 4s cubic-bezier(.45,.05,.55,.95) .2s both;
+      animation: disk-insert 6s cubic-bezier(.45,.05,.55,.95) .2s both;
     }
     .floppy::before {
       content: ""; position: absolute; top: 0; left: 10px; width: 39px; height: 24px;
@@ -200,6 +200,7 @@
     const romInput = document.querySelector("#rom");
     const status = document.querySelector("#status");
     const gameScreen = document.querySelector("#game");
+    const screenFrame = document.querySelector(".screen-frame");
     let emulatorStarted = false;
 
     const supportedExtensions = {
@@ -225,20 +226,21 @@
           <div class="boot-content"><strong class="boot-console">${consoleNames[core]}</strong>
             <p class="boot-caption">STARTING YOUR GAME…</p></div>
         </div>`;
-      gameScreen.appendChild(overlay);
+      // Keep the overlay outside #game so EmulatorJS cannot remove it while building its player.
+      screenFrame.appendChild(overlay);
       const diskScene = overlay.querySelector(".disk-scene");
       const bootMessage = overlay.querySelector(".boot-message");
       const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      const diskDuration = reducedMotion ? 100 : 4400;
-      const bootDuration = reducedMotion ? 1800 : 5000;
+      const diskDuration = reducedMotion ? 100 : 6400;
+      const bootDuration = reducedMotion ? 1800 : 6000;
 
-      // Explicit stage changes keep the console card visible even if the emulator
-      // inserts its canvas while the intro is playing.
       window.setTimeout(() => {
+        if (!overlay.isConnected) return;
         diskScene.classList.add("is-hidden");
         bootMessage.classList.add("is-visible");
       }, diskDuration);
       window.setTimeout(() => {
+        if (!overlay.isConnected) return;
         overlay.classList.add("is-done");
         window.setTimeout(() => overlay.remove(), 550);
       }, diskDuration + bootDuration);
