@@ -8,7 +8,7 @@
     :root {
       --ink: #17131f; --cream: #f7edcf; --orange: #ff8a32;
       --red: #ed4b5a; --pink: #f05ba3; --cyan: #58d7d0;
-      --yellow: #ffe66d; --screen: #10151c;
+      --yellow: #ffe66d; --screen: #10151c; --matrix: #39ff78;
     }
     * { box-sizing: border-box; }
     body {
@@ -90,7 +90,62 @@
       font-size: clamp(30px,7vw,64px); letter-spacing: 5px;
       text-shadow: 4px 4px 0 var(--pink); animation: blink 1.2s steps(2,end) infinite;
     }
-    /* Original loading artwork only; the actual game title screen comes from the ROM. */
+
+    /* Matrix-inspired site startup overlay. All effects are original CSS/canvas artwork. */
+    .startup-screen {
+      position: fixed; z-index: 100000; inset: 0; display: grid; place-items: center;
+      overflow: hidden; color: var(--matrix); background: #020805;
+      transition: opacity .65s ease, visibility .65s ease;
+    }
+    .startup-screen.is-leaving { opacity: 0; visibility: hidden; }
+    .startup-screen canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: .72; }
+    .startup-grid {
+      position: absolute; inset: -50%; opacity: .24;
+      background-image: linear-gradient(rgba(57,255,120,.35) 1px,transparent 1px),
+        linear-gradient(90deg,rgba(57,255,120,.35) 1px,transparent 1px);
+      background-size: 42px 42px;
+      transform: perspective(420px) rotateX(58deg) translateY(8%);
+      animation: grid-drift 5s linear infinite;
+    }
+    .startup-content {
+      position: relative; z-index: 1; display: grid; justify-items: center;
+      gap: 18px; padding: 24px; text-align: center;
+    }
+    .startup-letter {
+      position: relative; display: block; color: #e3ffeb;
+      font-family: Impact,Haettenschweiler,"Arial Black",sans-serif;
+      font-size: clamp(190px,42vw,390px); font-weight: 900; line-height: .78;
+      text-shadow: 0 0 12px var(--matrix),0 0 42px rgba(57,255,120,.8);
+      animation: logo-flicker 2.8s steps(1,end) both;
+    }
+    .startup-letter::before,.startup-letter::after {
+      content: "R"; position: absolute; inset: 0; overflow: hidden; opacity: 0;
+      color: var(--matrix); text-shadow: 3px 0 #b5ffd0,-3px 0 #009d48;
+    }
+    .startup-letter::before { animation: glitch-a 2.8s steps(1,end) both; }
+    .startup-letter::after { animation: glitch-b 2.8s steps(1,end) both; }
+    .startup-title {
+      margin: 0; font-size: clamp(13px,3vw,20px); font-weight: 900;
+      letter-spacing: .45em; text-transform: uppercase;
+      text-shadow: 0 0 12px var(--matrix); animation: title-in .7s ease-out .65s both;
+    }
+    .startup-prompt {
+      margin: 0; font-size: 11px; letter-spacing: .2em; color: #a4ffbc;
+      animation: prompt-blink .8s steps(2,end) infinite alternate;
+    }
+    .startup-skip {
+      position: absolute; z-index: 2; right: 20px; bottom: 20px;
+      border: 1px solid rgba(57,255,120,.65); padding: 9px 12px;
+      color: var(--matrix); background: rgba(0,12,5,.75); font: inherit;
+      font-size: 11px; letter-spacing: .12em; cursor: pointer;
+    }
+    .startup-skip:hover,.startup-skip:focus-visible { background: #063518; outline: 2px solid var(--matrix); }
+    .startup-scanlines {
+      position: absolute; inset: 0; pointer-events: none;
+      background: repeating-linear-gradient(0deg,transparent 0 3px,rgba(95,255,140,.08) 3px 4px);
+    }
+
+    /* Original loading artwork only; actual game title screens come from the ROM. */
     .disk-insert {
       position: absolute; z-index: 99999; inset: 15px; display: grid; place-items: center;
       overflow: hidden; background: rgba(16,21,28,.98); pointer-events: none;
@@ -145,17 +200,36 @@
     .boot-console { display: block; margin-bottom: 12px; font-size: clamp(28px,7vw,48px); font-weight: 900; letter-spacing: 4px; text-shadow: 4px 4px 0 rgba(240,91,163,.65); }
     .boot-caption { margin: 0; font-size: 12px; font-weight: 900; letter-spacing: 2px; line-height: 1.6; }
     @keyframes blink { 50% { opacity: .45; } }
+    @keyframes grid-drift { to { background-position: 0 42px,42px 0; } }
+    @keyframes logo-flicker {
+      0%,8%,10%,12%,65%,67%,100% { opacity: 1; transform: scale(1); }
+      9%,11%,66% { opacity: .28; transform: scale(1.015) skewX(-2deg); }
+      30% { text-shadow: 5px 0 var(--matrix),-5px 0 #007a3b,0 0 42px rgba(57,255,120,.8); }
+    }
+    @keyframes glitch-a {
+      0%,18%,22%,42%,46%,70%,74%,100% { opacity: 0; clip-path: inset(0 0 100% 0); transform: translateX(0); }
+      19%,43%,71% { opacity: .85; clip-path: inset(12% 0 72% 0); transform: translateX(-8px); }
+      21%,45%,73% { opacity: .7; clip-path: inset(62% 0 22% 0); transform: translateX(7px); }
+    }
+    @keyframes glitch-b {
+      0%,26%,30%,52%,56%,82%,86%,100% { opacity: 0; clip-path: inset(100% 0 0 0); transform: translateX(0); }
+      27%,53%,83% { opacity: .8; clip-path: inset(36% 0 48% 0); transform: translateX(9px); }
+      29%,55%,85% { opacity: .65; clip-path: inset(78% 0 8% 0); transform: translateX(-6px); }
+    }
+    @keyframes title-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes prompt-blink { to { opacity: .35; } }
     @keyframes disk-insert {
       0% { transform: translateY(-100px); }
       15% { transform: translateY(-100px); }
       72% { transform: translateY(28px); }
       82% { transform: translateY(22px); }
-      92% { transform: translateY(36px); }
-      100% { transform: translateY(36px); }
+      92%,100% { transform: translateY(36px); }
     }
     @keyframes drive-blink { 50% { background: var(--yellow); } }
     @media (prefers-reduced-motion: reduce) {
       #game:empty::before { animation: none; }
+      .startup-screen,.startup-screen * { animation: none !important; transition-duration: .15s !important; }
+      .startup-letter { opacity: 1; transform: none; }
       .floppy,.drive-light { animation: none; }
       .floppy { transform: translateY(36px); }
       .disk-insert,.disk-scene,.boot-message { transition: none; }
@@ -173,6 +247,17 @@
   </style>
 </head>
 <body>
+  <div class="startup-screen" id="startup" aria-hidden="true">
+    <canvas id="matrix-rain"></canvas>
+    <div class="startup-grid"></div>
+    <div class="startup-content">
+      <strong class="startup-letter">R</strong>
+      <p class="startup-title">RETROEMU SYSTEM</p>
+      <p class="startup-prompt">INITIALIZING…</p>
+    </div>
+    <div class="startup-scanlines"></div>
+    <button class="startup-skip" id="skip-startup" type="button" aria-label="Skip startup animation">SKIP [ENTER]</button>
+  </div>
   <main class="shell">
     <header class="topbar">
       <div class="brand"><div class="brand-mark" aria-hidden="true">R</div><h1>RetroEmu</h1></div>
@@ -203,6 +288,60 @@
     </div>
   </main>
   <script>
+    (() => {
+      const startup = document.querySelector("#startup");
+      const skipButton = document.querySelector("#skip-startup");
+      const canvas = document.querySelector("#matrix-rain");
+      const context = canvas.getContext("2d");
+      const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      let drops = [];
+      let animationFrame;
+      let closed = false;
+
+      function resizeMatrix() {
+        const scale = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.floor(window.innerWidth * scale);
+        canvas.height = Math.floor(window.innerHeight * scale);
+        context.setTransform(scale, 0, 0, scale, 0, 0);
+        drops = Array.from({ length: Math.ceil(window.innerWidth / 18) }, () =>
+          Math.random() * (window.innerHeight / 18)
+        );
+      }
+
+      function drawMatrix() {
+        const width = window.innerWidth;
+        const height = window.innerHeight;
+        context.fillStyle = "rgba(2, 8, 5, 0.12)";
+        context.fillRect(0, 0, width, height);
+        context.font = "15px monospace";
+        for (let i = 0; i < drops.length; i++) {
+          const char = String.fromCharCode(0x30a0 + Math.random() * 96);
+          context.fillStyle = Math.random() > 0.975 ? "#e3ffeb" : "#39ff78";
+          context.fillText(char, i * 18, drops[i] * 18);
+          if (drops[i] * 18 > height && Math.random() > 0.975) drops[i] = 0;
+          drops[i]++;
+        }
+        animationFrame = window.requestAnimationFrame(drawMatrix);
+      }
+
+      function closeStartup() {
+        if (closed) return;
+        closed = true;
+        window.cancelAnimationFrame(animationFrame);
+        startup.classList.add("is-leaving");
+        window.setTimeout(() => startup.remove(), 700);
+      }
+
+      resizeMatrix();
+      if (!prefersReducedMotion) drawMatrix();
+      window.addEventListener("resize", resizeMatrix);
+      skipButton.addEventListener("click", closeStartup);
+      window.addEventListener("keydown", event => {
+        if (event.key === "Enter" || event.key === "Escape") closeStartup();
+      }, { once: true });
+      window.setTimeout(closeStartup, prefersReducedMotion ? 500 : 4200);
+    })();
+
     const DATA_PATH = "https://cdn.emulatorjs.org/stable/data/";
     const coreSelect = document.querySelector("#core");
     const romInput = document.querySelector("#rom");
@@ -240,14 +379,12 @@
           <div class="boot-content"><strong class="boot-console">${consoleNames[core]}</strong>
             <p class="boot-caption">STARTING YOUR GAME…</p></div>
         </div>`;
-      // Keep the overlay outside #game so EmulatorJS cannot remove it while building its player.
       screenFrame.appendChild(overlay);
       const diskScene = overlay.querySelector(".disk-scene");
       const bootMessage = overlay.querySelector(".boot-message");
       const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       const diskDuration = reducedMotion ? 100 : 6400;
       const bootDuration = reducedMotion ? 1800 : 6000;
-
       window.setTimeout(() => {
         if (!overlay.isConnected) return;
         diskScene.classList.add("is-hidden");
