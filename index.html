@@ -14,18 +14,25 @@
 
     label {
       display: block;
-      margin-bottom: 8px;
+      margin: 16px 0 8px;
       font-weight: bold;
     }
 
     select,
     input {
-      margin-bottom: 16px;
+      margin-bottom: 12px;
+    }
+
+    #status {
+      min-height: 1.5em;
     }
 
     #game {
+      width: 100%;
+      height: 75vh;
+      min-height: 360px;
       margin-top: 20px;
-      min-height: 300px;
+      background: #111;
     }
   </style>
 </head>
@@ -37,79 +44,72 @@
     <option value="nes">NES</option>
     <option value="snes">SNES</option>
     <option value="gba">Game Boy Advance</option>
-    <option value="gb">Game Boy</option>
+    <option value="gb">Game Boy / Game Boy Color</option>
   </select>
 
-  <label for="rom">Choose a legally obtained ROM</label>
-  <input id="rom" type="file">
+  <label for="rom">Choose a game file you have the right to use</label>
+  <input
+    id="rom"
+    type="file"
+    accept=".nes,.fds,.smc,.sfc,.gba,.gb,.gbc"
+  >
 
+  <p id="status" role="status" aria-live="polite">Choose a console, then select a game file.</p>
   <div id="game"></div>
 
   <script>
+    const DATA_PATH = "https://cdn.emulatorjs.org/stable/data/";
     const coreSelect = document.querySelector("#core");
     const romInput = document.querySelector("#rom");
+    const status = document.querySelector("#status");
+    let emulatorStarted = false;
+
+    const supportedExtensions = {
+      nes: ["nes", "fds"],
+      snes: ["smc", "sfc"],
+      gba: ["gba"],
+      gb: ["gb", "gbc"]
+    };
 
     romInput.addEventListener("change", () => {
       const rom = romInput.files[0];
+      if (!rom) return;
 
-      if (!rom) {
+      if (emulatorStarted) {
+        status.textContent = "To load a different game, reload this page first.";
         return;
       }
 
+      const extension = rom.name.split(".").pop().toLowerCase();
+      const core = coreSelect.value;
+      if (!supportedExtensions[core].includes(extension)) {
+        status.textContent = `That file does not look like a ${core.toUpperCase()} game. Choose a matching console or game file.`;
+        romInput.value = "";
+        return;
+      }
+
+      emulatorStarted = true;
+      romInput.disabled = true;
+      coreSelect.disabled = true;
+      status.textContent = `Loading ${rom.name}…`;
+
       window.EJS_player = "#game";
-      window.EJS_core = coreSelect.value;
+      window.EJS_core = core;
+      window.EJS_gameName = rom.name;
       window.EJS_gameUrl = rom;
-      window.EJS_pathtodata =
-        "https://cdn.emulatorjs.org/stable/data/";
-
-      // Loader.js should only be added after a ROM has been selected.
-      const oldLoader = document.querySelector("#emulatorjs-loader");
-      if (oldLoader) {
-        oldLoader.remove();
-        location.reload();
-        return;
-      }
+      window.EJS_pathtodata = DATA_PATH;
 
       const loader = document.createElement("script");
-      loader.id = "emulatorjs-loader";
-      loader.src =
-        "https://cdn.emulatorjs.org/stable/data/loader.js";
-      document.body.appendChild(loader);
-    });
-  </script>
-</body>
-</html>
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>GBA Emulator</title>
-  <style>
-    body { font-family: sans-serif; margin: 2rem; }
-    #game { width: 100%; min-height: 480px; }
-  </style>
-</head>
-<body>
-  <h1>Play a GBA game</h1>
-  <input id="rom" type="file" accept=".gba">
-  <div id="game"></div>
-
-  <script>
-    const dataPath = "https://cdn.emulatorjs.org/stable/data/";
-
-    document.querySelector("#rom").addEventListener("change", (event) => {
-      const file = event.target.files[0];
-      if (!file) return;
-
-      window.EJS_player = "#game";
-      window.EJS_core = "gba";
-      window.EJS_gameName = file.name;
-      window.EJS_gameUrl = file;
-      window.EJS_pathtodata = dataPath;
-
-      const loader = document.createElement("script");
-      loader.src = dataPath + "loader.js";
+      loader.src = DATA_PATH + "loader.js";
+      loader.onerror = () => {
+        status.textContent = "Could not load EmulatorJS. Check your internet connection and try reloading the page.";
+        emulatorStarted = false;
+        romInput.disabled = false;
+        coreSelect.disabled = false;
+      };
+      loader.onload = () => {
+        status.textContent = "Emulator loaded. If the screen stays black, check the browser console for errors and confirm the game file matches the selected console.";
+      };
       document.body.appendChild(loader);
     });
   </script>
