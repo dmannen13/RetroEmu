@@ -248,12 +248,126 @@
       animation: blink 1.2s steps(2, end) infinite;
     }
 
+    /* Brief pixel-art drive overlay shown while the selected game starts loading. */
+    .disk-insert {
+      position: absolute;
+      z-index: 5;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      background: rgba(16, 21, 28, 0.94);
+      animation: overlay-out 0.35s ease-in 2.35s forwards;
+    }
+
+    .disk-scene {
+      position: relative;
+      display: grid;
+      justify-items: center;
+      width: min(280px, 86%);
+      padding-top: 40px;
+      text-align: center;
+    }
+
+    .floppy {
+      position: absolute;
+      z-index: 2;
+      top: 0;
+      width: 70px;
+      height: 82px;
+      border: 4px solid var(--ink);
+      background: var(--pink);
+      box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.55);
+      animation: disk-insert 1.15s cubic-bezier(0.55, 0, 0.75, 0.35) 0.25s forwards;
+    }
+
+    .floppy::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 10px;
+      width: 39px;
+      height: 24px;
+      border: 3px solid var(--ink);
+      border-top: 0;
+      background: var(--cream);
+    }
+
+    .floppy::after {
+      content: "";
+      position: absolute;
+      right: 7px;
+      bottom: 8px;
+      width: 11px;
+      height: 22px;
+      background: var(--ink);
+      box-shadow: -23px 4px 0 -3px var(--yellow);
+    }
+
+    .disk-drive {
+      position: relative;
+      display: grid;
+      place-items: center;
+      width: 100%;
+      height: 94px;
+      border: 5px solid var(--ink);
+      background: #bfc3ba;
+      box-shadow: 7px 7px 0 var(--pink);
+    }
+
+    .drive-slot {
+      width: 110px;
+      height: 12px;
+      border: 3px solid var(--ink);
+      background: var(--screen);
+      box-shadow: 0 0 0 4px rgba(23, 19, 31, 0.15);
+    }
+
+    .drive-light {
+      position: absolute;
+      right: 18px;
+      bottom: 17px;
+      width: 10px;
+      height: 10px;
+      border: 2px solid var(--ink);
+      border-radius: 50%;
+      background: var(--red);
+      animation: drive-blink 0.35s steps(2, end) 1.2s 3;
+    }
+
+    .disk-caption {
+      margin: 22px 0 0;
+      color: var(--cyan);
+      font-family: Impact, Haettenschweiler, "Arial Black", sans-serif;
+      font-size: clamp(20px, 4vw, 30px);
+      letter-spacing: 3px;
+      text-shadow: 3px 3px 0 var(--pink);
+    }
+
     @keyframes blink {
       50% { opacity: 0.45; }
     }
 
+    @keyframes disk-insert {
+      0% { transform: translateY(-42px); }
+      70% { transform: translateY(36px); }
+      82% { transform: translateY(29px); }
+      100% { transform: translateY(38px); }
+    }
+
+    @keyframes drive-blink {
+      50% { background: var(--yellow); }
+    }
+
+    @keyframes overlay-out {
+      to { opacity: 0; visibility: hidden; }
+    }
+
     @media (prefers-reduced-motion: reduce) {
       #game:empty::before { animation: none; }
+      .disk-insert,
+      .floppy,
+      .drive-light { animation: none; }
     }
 
     @media (max-width: 760px) {
@@ -329,6 +443,7 @@
     const coreSelect = document.querySelector("#core");
     const romInput = document.querySelector("#rom");
     const status = document.querySelector("#status");
+    const gameScreen = document.querySelector("#game");
     let emulatorStarted = false;
 
     const supportedExtensions = {
@@ -339,6 +454,30 @@
       gb: ["gb", "gbc"],
       n64: ["z64", "n64", "v64", "bin", "u1", "ndd"]
     };
+
+    function showDiskInsertion() {
+      const overlay = document.createElement("div");
+      overlay.className = "disk-insert";
+      overlay.setAttribute("aria-hidden", "true");
+      overlay.innerHTML = `
+        <div class="disk-scene">
+          <div class="floppy"></div>
+          <div class="disk-drive">
+            <div class="drive-slot"></div>
+            <span class="drive-light"></span>
+          </div>
+          <p class="disk-caption">INSERTING GAME</p>
+        </div>
+      `;
+      gameScreen.appendChild(overlay);
+
+      const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const removeOverlay = () => overlay.remove();
+      overlay.addEventListener("animationend", (event) => {
+        if (event.animationName === "overlay-out") removeOverlay();
+      });
+      window.setTimeout(removeOverlay, reducedMotion ? 1000 : 3000);
+    }
 
     romInput.addEventListener("change", () => {
       const rom = romInput.files[0];
@@ -362,6 +501,7 @@
       romInput.disabled = true;
       coreSelect.disabled = true;
       status.textContent = `Loading ${rom.name}…`;
+      showDiskInsertion();
 
       window.EJS_player = "#game";
       window.EJS_core = core;
