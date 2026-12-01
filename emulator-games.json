@@ -28,6 +28,29 @@
     "console": "nes",
     "description": "NES game.",
     "rom": "./rom/Punch-in.nes"
- 
+  },
+  {
+    "title": "Duck Hunt (NES)",
+    "console": "nes",
+    "description": "NES game.",
+    "rom": "./rom/Duck Hunt.nes"
+  },
+  {
+    "title": "Mega Man (NES)",
+    "console": "nes",
+    "description": "NES game.",
+    "rom": "./rom/Mega Man.nes"
+  },
+  {
+    "title": "Mega Man 2 (NES)",
+    "console": "nes",
+    "description": "NES game.",
+    "rom": "./rom/Mega Man 2.nes"
+  },
+  {
+    "title": "Tetris (NES)",
+    "console": "nes",
+    "description": "NES game.",
+    "rom": "./rom/Tetris.nes"
   }
 ]
