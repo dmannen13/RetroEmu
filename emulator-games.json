@@ -16,5 +16,11 @@
     "console": "nes",
     "description": "NES game.",
     "rom": "./rom/Donkey Kong..nes"
+  },
+  {
+    "title": "Excitebike (NES)",
+    "console": "nes",
+    "description": "NES game.",
+    "rom": "./rom/Excitebike.nes"
   }
 ]
