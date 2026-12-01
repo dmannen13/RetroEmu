@@ -1,0 +1,8 @@
+[
+  {
+    "title": "Example homebrew game",
+    "console": "nes",
+    "description": "Replace this example with a game you have permission to distribute.",
+    "rom": "./roms/example-homebrew.nes"
+  }
+]
