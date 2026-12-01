@@ -4,13 +4,11 @@
     "console": "nes",
     "description": "good gmae",
     "rom": "./rom/Super%20Mario%20Bros.%20(Europe).nes"
-  }
-]
-
   },
   {
     "title": "Pac Man"
     "console": "nes" 
     "description": "The classic pacman"
-    "rom": 
+     "rom": "./rom/Pac-Man(Europe).nes"
+  }
 ]
