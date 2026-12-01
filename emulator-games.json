@@ -22,5 +22,11 @@
     "console": "nes",
     "description": "NES game.",
     "rom": "./rom/Excitebike.nes"
+  },
+  {
+    "title": "Punch-in (NES)",
+    "console": "nes",
+    "description": "NES game.",
+    "rom": "./rom/Punch-in.nes"
   }
 ]
