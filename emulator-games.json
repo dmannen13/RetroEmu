@@ -15,6 +15,6 @@
     "title": "Donkey Kong (NES)",
     "console": "nes",
     "description": "NES game.",
-    "rom": "./rom/Donkey Kong.nes"
+    "rom": "./rom/Donkey Kong..nes"
   }
 ]
