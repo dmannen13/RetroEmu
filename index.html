@@ -1,256 +1,125 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#020805">
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
   <title>RetroEmu — Matrix Arcade</title>
   <style>
     :root {
       color-scheme: dark;
-      --ink: #06120a;
-      --cream: #07130b;
-      --orange: #0b2b15;
-      --red: #ff4d67;
-      --pink: #39ff78;
-      --cyan: #a4ffbc;
-      --yellow: #d7ff54;
-      --screen: #020805;
-      --matrix: #39ff78;
-      --panel: rgba(3, 18, 8, .94);
-      --line: rgba(57, 255, 120, .72);
-      --glow: 0 0 14px rgba(57,255,120,.35);
+      --matrix:#39ff78;
+      --cyan:#a4ffbc;
+      --soft:#d9ffe3;
+      --line:rgba(57,255,120,.72);
+      --panel:rgba(3,18,8,.94);
     }
-    * { box-sizing: border-box; }
-    html { min-height: 100%; background: #020805; }
-    body {
-      position: relative; min-height: 100vh; margin: 0; overflow-x: hidden;
-      color: #d9ffe3; font-family: "Courier New", Courier, monospace;
-      background-color: #020805;
-      background-image:
-        linear-gradient(rgba(57,255,120,.075) 1px, transparent 1px),
-        linear-gradient(90deg,rgba(57,255,120,.075) 1px,transparent 1px),
-        radial-gradient(ellipse at 50% 0%, #0b2914 0%, #041009 48%, #020805 100%);
-      background-size: 28px 28px,28px 28px,100% 100%;
+    *{box-sizing:border-box}
+    html{min-height:100%;background:#020805}
+    body{
+      position:relative;margin:0;min-height:100vh;overflow-x:hidden;
+      color:var(--soft);font-family:"Courier New",Courier,monospace;
+      background-color:#020805;
+      background-image:linear-gradient(rgba(57,255,120,.075) 1px,transparent 1px),linear-gradient(90deg,rgba(57,255,120,.075) 1px,transparent 1px),radial-gradient(ellipse at 50% 0%,#0b2914 0%,#041009 48%,#020805 100%);
+      background-size:28px 28px,28px 28px,100% 100%;
     }
-    body::before {
-      content: ""; position: fixed; inset: 0; z-index: 20; pointer-events: none;
-      background: repeating-linear-gradient(0deg,transparent 0 3px,rgba(98,255,140,.035) 3px 4px);
-    }
-    body.emulator-active::before { display: none; }
-    .shell {
-      position: relative; isolation: isolate; width: min(1120px,calc(100% - 36px));
-      margin: 28px auto; border: 1px solid var(--line); background: var(--panel);
-      box-shadow: 0 0 0 1px rgba(57,255,120,.12),0 0 34px rgba(57,255,120,.13);
-      transform-origin: center;
-    }
-    .shell::before {
-      content: ""; position: absolute; z-index: -1; inset: 7px; border: 1px solid rgba(57,255,120,.16);
-      pointer-events: none;
-    }
-    .topbar {
-      position: relative; display: flex; align-items: center; justify-content: space-between;
-      min-height: 82px; padding: 14px 22px; border-bottom: 1px solid var(--line);
-      background: linear-gradient(90deg,rgba(8,41,18,.98),rgba(2,13,6,.96));
-    }
-    .topbar::after {
-      content: "SYSTEM ONLINE"; position: absolute; right: 22px; bottom: 5px;
-      color: rgba(164,255,188,.55); font-size: 9px; letter-spacing: .2em;
-    }
-    .brand { display: flex; align-items: center; gap: 14px; }
-    .brand-mark {
-      display: grid; place-items: center; width: 48px; height: 48px;
-      border: 1px solid var(--matrix); color: #e3ffeb; background: #031008;
-      box-shadow: var(--glow); font-size: 27px; font-weight: 900; text-shadow: 0 0 12px var(--matrix);
-    }
-    h1 {
-      margin: 0; color: var(--matrix); font-family: Impact,Haettenschweiler,"Arial Black",sans-serif;
-      font-size: clamp(28px,5vw,46px); line-height: .9; letter-spacing: 3px;
-      text-transform: uppercase; text-shadow: 0 0 14px rgba(57,255,120,.72);
-    }
-    .power { display: flex; align-items: center; gap: 9px; padding: 8px 11px; border: 1px solid rgba(57,255,120,.38); color: var(--cyan); font-size: 11px; font-weight: 900; letter-spacing: .12em; }
-    .power-light { width: 11px; height: 11px; border: 1px solid #d5ffe0; border-radius: 50%; background: var(--matrix); box-shadow: 0 0 11px var(--matrix); animation: power-pulse 1.8s steps(2,end) infinite; }
-    .console { display: grid; grid-template-columns: 270px minmax(0,1fr); }
-    .controls {
-      position: relative; padding: 22px; border-right: 1px solid var(--line);
-      background: linear-gradient(180deg,rgba(5,28,12,.98),rgba(2,13,6,.98));
-    }
-    .panel-title {
-      margin: 0 0 20px; padding: 0 0 10px; border-bottom: 1px solid var(--line);
-      color: var(--matrix); font-family: Impact,Haettenschweiler,"Arial Black",sans-serif;
-      font-size: 19px; letter-spacing: .18em; text-transform: uppercase; text-shadow: var(--glow);
-    }
-    .panel-title::before { content: "> "; color: var(--yellow); }
-    label { display: block; margin: 16px 0 8px; color: var(--cyan); font-size: 11px; font-weight: 900; letter-spacing: .12em; text-transform: uppercase; }
-    select,input[type="file"] {
-      width: 100%; min-height: 43px; border: 1px solid rgba(57,255,120,.6); border-radius: 0;
-      outline: none; background: #020a05; color: #d9ffe3; font-family: inherit;
-      font-size: 12px; font-weight: 700; box-shadow: inset 0 0 12px rgba(57,255,120,.06);
-    }
-    select { padding: 8px; cursor: pointer; }
-    select:focus-visible,input[type="file"]:focus-visible { border-color: var(--matrix); box-shadow: 0 0 0 2px rgba(57,255,120,.2),var(--glow); }
-    input[type="file"] { padding: 6px; }
-    input[type="file"]::file-selector-button {
-      min-height: 27px; margin-right: 8px; padding: 4px 8px;
-      border: 1px solid var(--matrix); background: #082313; color: var(--matrix);
-      font-family: inherit; font-size: 10px; font-weight: 900; letter-spacing: .05em; cursor: pointer;
-    }
-    input[type="file"]::file-selector-button:hover { color: #020805; background: var(--matrix); }
-    select:disabled,input:disabled { cursor: not-allowed; opacity: .58; }
-    .help-text { margin: 7px 0 0; color: #a4ffbc; font-size: 11px; line-height: 1.5; }
-    #status {
-      min-height: 60px; margin: 20px 0 0; padding: 11px;
-      border: 1px solid rgba(57,255,120,.58); background: rgba(2,10,5,.9);
-      color: var(--cyan); font-size: 11px; line-height: 1.5; box-shadow: var(--glow);
-    }
-    #status::before { content: "STATUS // "; color: var(--matrix); font-weight: 900; }
-    .screen-area {
-      min-width: 0; padding: 22px;
-      background: radial-gradient(ellipse at 50% 0%,rgba(57,255,120,.09),transparent 55%),#030b06;
-    }
-    .screen-frame {
-      position: relative; padding: 10px; border: 1px solid rgba(57,255,120,.64);
-      background: #051109; box-shadow: 0 0 0 4px rgba(57,255,120,.035),0 0 24px rgba(57,255,120,.12);
-    }
-    .screen-frame::before { content: "RETROEMU // GAME OUTPUT"; display: block; padding: 0 2px 8px; color: rgba(164,255,188,.68); font-size: 9px; letter-spacing: .16em; }
-    #game {
-      position: relative; width: 100%; height: clamp(360px,65vh,640px); min-height: 0;
-      border: 1px solid rgba(57,255,120,.42);
-      background: linear-gradient(rgba(57,255,120,.035) 50%,transparent 50%),#010502;
-      background-size: 100% 4px; overflow: hidden; contain: layout paint size;
-    }
-    #game iframe,#game canvas { max-width: 100%; max-height: 100%; }
-    #game:empty::before {
-      content: "AWAITING GAME DATA"; display: grid; place-items: center; height: 100%; padding: 20px;
-      color: var(--matrix); font-family: "Courier New",monospace; font-size: clamp(16px,3vw,25px);
-      font-weight: 900; letter-spacing: .18em; text-align: center; text-shadow: 0 0 14px var(--matrix);
-      animation: terminal-blink 1.2s steps(2,end) infinite;
-    }
+    body::before{content:"";position:fixed;inset:0;z-index:20;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0 3px,rgba(98,255,140,.035) 3px 4px)}
+    body.emulator-active::before{display:none}
+    .shell{position:relative;width:min(1120px,calc(100% - 36px));margin:28px auto;border:1px solid var(--line);background:var(--panel);box-shadow:0 0 34px rgba(57,255,120,.13)}
+    .topbar{position:relative;display:flex;align-items:center;justify-content:space-between;min-height:82px;padding:14px 22px;border-bottom:1px solid var(--line);background:linear-gradient(90deg,rgba(8,41,18,.98),rgba(2,13,6,.96))}
+    .topbar::after{content:"SYSTEM ONLINE";position:absolute;right:22px;bottom:5px;color:rgba(164,255,188,.55);font-size:9px;letter-spacing:.2em}
+    .brand{display:flex;align-items:center;gap:14px}
+    .brand-mark{display:grid;place-items:center;width:48px;height:48px;border:1px solid var(--matrix);color:#e3ffeb;background:#031008;font-size:27px;font-weight:900;text-shadow:0 0 12px var(--matrix);box-shadow:0 0 14px rgba(57,255,120,.35)}
+    h1{margin:0;color:var(--matrix);font-family:Impact,Haettenschweiler,"Arial Black",sans-serif;font-size:clamp(28px,5vw,46px);line-height:.9;letter-spacing:3px;text-transform:uppercase;text-shadow:0 0 14px rgba(57,255,120,.72)}
+    .topbar-actions{display:flex;align-items:center;gap:9px;margin-right:0}
+    .power,.library-link{display:flex;align-items:center;min-height:38px;border:1px solid rgba(57,255,120,.38);font-size:11px;font-weight:900;letter-spacing:.12em;text-decoration:none}
+    .power{gap:9px;padding:8px 11px;color:var(--cyan)}
+    .power-light{width:11px;height:11px;border:1px solid #d5ffe0;border-radius:50%;background:var(--matrix);box-shadow:0 0 11px var(--matrix)}
+    .library-link{padding:8px 12px;color:var(--matrix);background:#082313;white-space:nowrap}
+    .library-link:hover,.library-link:focus-visible{color:#020805;background:var(--matrix);outline:2px solid var(--cyan);outline-offset:2px}
+    .console{display:grid;grid-template-columns:270px minmax(0,1fr)}
+    .controls{padding:22px;border-right:1px solid var(--line);background:linear-gradient(180deg,rgba(5,28,12,.98),rgba(2,13,6,.98))}
+    .panel-title{margin:0 0 20px;padding:0 0 10px;border-bottom:1px solid var(--line);color:var(--matrix);font-family:Impact,Haettenschweiler,"Arial Black",sans-serif;font-size:19px;letter-spacing:.18em;text-transform:uppercase}
+    label{display:block;margin:16px 0 8px;color:var(--cyan);font-size:11px;font-weight:900;letter-spacing:.12em;text-transform:uppercase}
+    select,input[type="file"]{width:100%;min-height:43px;border:1px solid rgba(57,255,120,.6);border-radius:0;outline:none;background:#020a05;color:var(--soft);font-family:inherit;font-size:12px;font-weight:700}
+    select{padding:8px}
+    input[type="file"]{padding:6px}
+    input[type="file"]::file-selector-button{min-height:27px;margin-right:8px;padding:4px 8px;border:1px solid var(--matrix);background:#082313;color:var(--matrix);font-family:inherit;font-size:10px;font-weight:900;cursor:pointer}
+    input[type="file"]::file-selector-button:hover{color:#020805;background:var(--matrix)}
+    select:disabled,input:disabled{cursor:not-allowed;opacity:.58}
+    .help-text{margin:7px 0 0;color:var(--cyan);font-size:11px;line-height:1.5}
+    #status{min-height:60px;margin:20px 0 0;padding:11px;border:1px solid rgba(57,255,120,.58);background:rgba(2,10,5,.9);color:var(--cyan);font-size:11px;line-height:1.5}
+    #status::before{content:"STATUS // ";color:var(--matrix);font-weight:900}
+    .screen-area{min-width:0;padding:22px;background:radial-gradient(ellipse at 50% 0%,rgba(57,255,120,.09),transparent 55%),#030b06}
+    .screen-frame{position:relative;padding:10px;border:1px solid rgba(57,255,120,.64);background:#051109;box-shadow:0 0 24px rgba(57,255,120,.12)}
+    .screen-frame::before{content:"RETROEMU // GAME OUTPUT";display:block;padding:0 2px 8px;color:rgba(164,255,188,.68);font-size:9px;letter-spacing:.16em}
+    #game{position:relative;width:100%;height:clamp(360px,65vh,640px);border:1px solid rgba(57,255,120,.42);background:#010502;overflow:hidden;contain:layout paint size}
+    #game iframe,#game canvas{max-width:100%;max-height:100%}
+    #game:empty::before{content:"AWAITING GAME DATA";display:grid;place-items:center;height:100%;color:var(--matrix);font-size:clamp(16px,3vw,25px);font-weight:900;letter-spacing:.18em;text-align:center}
 
-    /* Occasional signal-glitch effect for the main layout. */
-    body.layout-glitch .shell {
-      animation: layout-jolt 180ms steps(2,end);
-      filter: contrast(1.18) brightness(1.08);
-    }
-    body.layout-glitch .topbar,
-    body.layout-glitch .controls,
-    body.layout-glitch .screen-frame {
-      animation: layout-slice 180ms steps(2,end);
-    }
-    body.layout-glitch .brand-mark {
-      text-shadow: 5px 0 #b5ffd0,-5px 0 #009d48,0 0 12px var(--matrix);
-    }
-    body.layout-glitch::after {
-      content: ""; position: fixed; z-index: 19; left: 0; right: 0; top: 24%; height: 3px;
-      pointer-events: none; background: rgba(164,255,188,.55);
-      box-shadow: 0 46vh 0 rgba(57,255,120,.18),0 68vh 0 rgba(164,255,188,.12);
-    }
+    .startup-screen{position:fixed;z-index:100000;inset:0;display:grid;place-items:center;overflow:hidden;color:var(--matrix);background:#020805;transition:opacity .65s ease,visibility .65s ease}
+    .startup-screen.is-leaving{opacity:0;visibility:hidden}
+    .startup-screen canvas{position:absolute;inset:0;width:100%;height:100%;opacity:.72}
+    .startup-content{position:relative;z-index:1;display:grid;justify-items:center;gap:18px;padding:24px;text-align:center}
+    .startup-letter{color:#e3ffeb;font-family:Impact,Haettenschweiler,"Arial Black",sans-serif;font-size:clamp(190px,42vw,390px);line-height:.78;text-shadow:0 0 42px rgba(57,255,120,.8)}
+    .startup-title{margin:0;color:var(--matrix);font-size:clamp(13px,3vw,20px);font-weight:900;letter-spacing:.45em}
+    .startup-prompt{margin:0;color:var(--cyan);font-size:11px;letter-spacing:.2em}
+    .startup-skip{position:absolute;z-index:2;right:20px;bottom:20px;border:1px solid rgba(57,255,120,.65);padding:9px 12px;color:var(--matrix);background:rgba(0,12,5,.75);font:inherit;cursor:pointer}
+    .startup-skip:hover,.startup-skip:focus-visible{background:#063518;outline:2px solid var(--matrix)}
 
-    /* Matrix-inspired site startup overlay: original CSS/canvas artwork. */
-    .startup-screen {
-      position: fixed; z-index: 100000; inset: 0; display: grid; place-items: center;
-      overflow: hidden; color: var(--matrix); background: #020805;
-      transition: opacity .65s ease,visibility .65s ease;
-    }
-    .startup-screen.is-leaving { opacity: 0; visibility: hidden; }
-    .startup-screen canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: .72; }
-    .startup-grid {
-      position: absolute; inset: -50%; opacity: .24;
-      background-image: linear-gradient(rgba(57,255,120,.35) 1px,transparent 1px),linear-gradient(90deg,rgba(57,255,120,.35) 1px,transparent 1px);
-      background-size: 42px 42px; transform: perspective(420px) rotateX(58deg) translateY(8%); animation: grid-drift 5s linear infinite;
-    }
-    .startup-content { position: relative; z-index: 1; display: grid; justify-items: center; gap: 18px; padding: 24px; text-align: center; }
-    .startup-letter {
-      position: relative; display: block; color: #e3ffeb; font-family: Impact,Haettenschweiler,"Arial Black",sans-serif;
-      font-size: clamp(190px,42vw,390px); font-weight: 900; line-height: .78;
-      text-shadow: 0 0 12px var(--matrix),0 0 42px rgba(57,255,120,.8); animation: logo-flicker 2.8s steps(1,end) both;
-    }
-    .startup-letter::before,.startup-letter::after { content: "R"; position: absolute; inset: 0; overflow: hidden; opacity: 0; color: var(--matrix); text-shadow: 3px 0 #b5ffd0,-3px 0 #009d48; }
-    .startup-letter::before { animation: glitch-a 2.8s steps(1,end) both; }
-    .startup-letter::after { animation: glitch-b 2.8s steps(1,end) both; }
-    .startup-title { margin: 0; color: var(--matrix); font-size: clamp(13px,3vw,20px); font-weight: 900; letter-spacing: .45em; text-transform: uppercase; text-shadow: 0 0 12px var(--matrix); animation: title-in .7s ease-out .65s both; }
-    .startup-prompt { margin: 0; color: #a4ffbc; font-size: 11px; letter-spacing: .2em; animation: prompt-blink .8s steps(2,end) infinite alternate; }
-    .startup-skip { position: absolute; z-index: 2; right: 20px; bottom: 20px; border: 1px solid rgba(57,255,120,.65); padding: 9px 12px; color: var(--matrix); background: rgba(0,12,5,.75); font: inherit; font-size: 11px; letter-spacing: .12em; cursor: pointer; }
-    .startup-skip:hover,.startup-skip:focus-visible { background: #063518; outline: 2px solid var(--matrix); }
-    .startup-scanlines { position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(0deg,transparent 0 3px,rgba(95,255,140,.08) 3px 4px); }
+    .disk-insert{position:absolute;z-index:99999;inset:15px;display:grid;place-items:center;overflow:hidden;background:rgba(1,8,4,.98);pointer-events:none;opacity:1;transition:opacity .5s ease}
+    .disk-insert.is-done{opacity:0}
+    .disk-scene{display:grid;justify-items:center;width:min(280px,86%);text-align:center}
+    .disk-drive{display:grid;place-items:center;width:100%;height:94px;border:3px solid var(--matrix);background:#06150a}
+    .disk-caption{margin:22px 0 0;color:var(--matrix);font-size:22px;font-weight:900;letter-spacing:.14em}
+    .boot-message{position:absolute;inset:0;display:grid;place-items:center;padding:20px;color:var(--matrix);background:#020805;opacity:0;visibility:hidden;text-align:center}
+    .boot-message.is-visible{opacity:1;visibility:visible}
+    .boot-content{width:min(430px,100%);padding:28px 16px;border:1px solid var(--matrix)}
+    .boot-console{display:block;margin-bottom:12px;font-size:clamp(26px,6vw,42px);font-weight:900;letter-spacing:.14em}
 
-    /* Original game-loading animation. The actual game's title screen comes from its ROM. */
-    .disk-insert { position: absolute; z-index: 99999; inset: 15px; display: grid; place-items: center; overflow: hidden; background: rgba(1,8,4,.98); pointer-events: none; opacity: 1; transition: opacity .5s ease; }
-    .disk-insert.is-done { opacity: 0; }
-    .disk-scene { position: relative; display: grid; justify-items: center; width: min(280px,86%); padding-top: 40px; text-align: center; transition: opacity .35s ease; }
-    .disk-scene.is-hidden { opacity: 0; }
-    .floppy { position: absolute; z-index: 2; top: 0; width: 70px; height: 82px; border: 3px solid #04200d; background: var(--matrix); box-shadow: 0 0 16px rgba(57,255,120,.4); animation: disk-insert 6s cubic-bezier(.45,.05,.55,.95) .2s both; }
-    .floppy::before { content: ""; position: absolute; top: 0; left: 10px; width: 39px; height: 24px; border: 3px solid #04200d; border-top: 0; background: #d9ffe3; }
-    .floppy::after { content: ""; position: absolute; right: 7px; bottom: 8px; width: 11px; height: 22px; background: #04200d; box-shadow: -23px 4px 0 -3px var(--yellow); }
-    .disk-drive { position: relative; display: grid; place-items: center; width: 100%; height: 94px; border: 3px solid var(--matrix); background: #06150a; box-shadow: 0 0 16px rgba(57,255,120,.2); }
-    .drive-slot { width: 110px; height: 12px; border: 2px solid var(--matrix); background: #010502; }
-    .drive-light { position: absolute; right: 18px; bottom: 17px; width: 10px; height: 10px; border: 1px solid #d9ffe3; border-radius: 50%; background: var(--matrix); box-shadow: 0 0 10px var(--matrix); animation: drive-blink .5s steps(2,end) 1s infinite; }
-    .disk-caption { margin: 22px 0 0; color: var(--matrix); font-family: inherit; font-size: clamp(16px,3vw,22px); font-weight: 900; letter-spacing: .14em; text-shadow: 0 0 12px var(--matrix); }
-    .boot-message { position: absolute; inset: 0; z-index: 2; display: grid; place-items: center; padding: 20px; color: var(--matrix); background: #020805; opacity: 0; visibility: hidden; text-align: center; transition: opacity .5s ease; }
-    .boot-message.is-visible { opacity: 1; visibility: visible; }
-    .boot-content { width: min(430px,100%); padding: 28px 16px; border: 1px solid var(--matrix); box-shadow: var(--glow); }
-    .boot-console { display: block; margin-bottom: 12px; font-size: clamp(26px,6vw,42px); font-weight: 900; letter-spacing: .14em; text-shadow: 0 0 14px var(--matrix); }
-    .boot-caption { margin: 0; color: var(--cyan); font-size: 11px; font-weight: 900; letter-spacing: .16em; line-height: 1.6; }
-
-    @keyframes terminal-blink { 50% { opacity: .45; } }
-    @keyframes power-pulse { 50% { opacity: .55; } }
-    @keyframes grid-drift { to { background-position: 0 42px,42px 0; } }
-    @keyframes logo-flicker { 0%,8%,10%,12%,65%,67%,100% { opacity: 1; transform: scale(1); } 9%,11%,66% { opacity: .28; transform: scale(1.015) skewX(-2deg); } 30% { text-shadow: 5px 0 var(--matrix),-5px 0 #007a3b,0 0 42px rgba(57,255,120,.8); } }
-    @keyframes glitch-a { 0%,18%,22%,42%,46%,70%,74%,100% { opacity: 0; clip-path: inset(0 0 100% 0); transform: translateX(0); } 19%,43%,71% { opacity: .85; clip-path: inset(12% 0 72% 0); transform: translateX(-8px); } 21%,45%,73% { opacity: .7; clip-path: inset(62% 0 22% 0); transform: translateX(7px); } }
-    @keyframes glitch-b { 0%,26%,30%,52%,56%,82%,86%,100% { opacity: 0; clip-path: inset(100% 0 0 0); transform: translateX(0); } 27%,53%,83% { opacity: .8; clip-path: inset(36% 0 48% 0); transform: translateX(9px); } 29%,55%,85% { opacity: .65; clip-path: inset(78% 0 8% 0); transform: translateX(-6px); } }
-    @keyframes title-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
-    @keyframes prompt-blink { to { opacity: .35; } }
-    @keyframes disk-insert { 0% { transform: translateY(-100px); } 15% { transform: translateY(-100px); } 72% { transform: translateY(28px); } 82% { transform: translateY(22px); } 92%,100% { transform: translateY(36px); } }
-    @keyframes drive-blink { 50% { background: var(--yellow); } }
-    @keyframes layout-jolt { 0% { transform: translateX(0); } 20% { transform: translateX(-5px); } 40% { transform: translateX(4px) skewX(.4deg); } 70% { transform: translateX(-2px); } 100% { transform: translateX(0); } }
-    @keyframes layout-slice { 0%,100% { clip-path: inset(0); transform: translateX(0); } 35% { clip-path: inset(8% 0 64% 0); transform: translateX(3px); } 65% { clip-path: inset(58% 0 12% 0); transform: translateX(-4px); } }
-    @media (prefers-reduced-motion: reduce) {
-      #game:empty::before { animation: none; }
-      .startup-screen,.startup-screen * { animation: none !important; transition-duration: .15s !important; }
-      .startup-letter { opacity: 1; transform: none; }
-      .floppy,.drive-light { animation: none; }
-      .floppy { transform: translateY(36px); }
-      .disk-insert,.disk-scene,.boot-message { transition: none; }
-      body.layout-glitch .shell,
-      body.layout-glitch .topbar,
-      body.layout-glitch .controls,
-      body.layout-glitch .screen-frame,
-      body.layout-glitch::after { animation: none; filter: none; }
-    }
-    @media (max-width: 760px) {
-      .shell { width: min(100% - 20px,1120px); margin: 12px auto 24px; }
-      .topbar { min-height: 70px; padding: 12px; }
-      .topbar::after { right: 12px; font-size: 8px; }
-      .power { padding: 7px; font-size: 9px; }
-      .console { grid-template-columns: 1fr; }
-      .controls { border-right: 0; border-bottom: 1px solid var(--line); }
-      .screen-area { padding: 12px; }
-      #game { height: clamp(300px,58vh,520px); }
-      .brand-mark { width: 42px; height: 42px; }
+    @media(max-width:760px){
+      .shell{width:min(100% - 20px,1120px);margin:12px auto 24px}
+      .topbar{min-height:70px;padding:12px}
+      .topbar::after{right:12px;font-size:8px}
+      .topbar-actions{gap:6px}
+      .power{display:none}
+      .library-link{padding:7px 8px;font-size:9px}
+      .console{grid-template-columns:1fr}
+      .controls{border-right:0;border-bottom:1px solid var(--line)}
+      .screen-area{padding:12px}
+      #game{height:clamp(300px,58vh,520px)}
+      .brand-mark{width:42px;height:42px}
     }
   </style>
 </head>
 <body>
   <div class="startup-screen" id="startup" aria-hidden="true">
-    <canvas id="matrix-rain"></canvas><div class="startup-grid"></div>
+    <canvas id="matrix-rain"></canvas>
     <div class="startup-content"><strong class="startup-letter">R</strong><p class="startup-title">RETROEMU SYSTEM</p><p class="startup-prompt">INITIALIZING…</p></div>
-    <div class="startup-scanlines"></div>
-    <button class="startup-skip" id="skip-startup" type="button" aria-label="Skip startup animation">SKIP [ENTER]</button>
+    <button class="startup-skip" id="skip-startup" type="button">SKIP [ENTER]</button>
   </div>
+
   <main class="shell">
     <header class="topbar">
       <div class="brand"><div class="brand-mark" aria-hidden="true">R</div><h1>RetroEmu</h1></div>
-      <div class="power"><span class="power-light" aria-hidden="true"></span><span>POWER ON</span></div>
+      <div class="topbar-actions">
+        <a class="library-link" href="./games.html">GAME LIBRARY</a>
+        <div class="power"><span class="power-light" aria-hidden="true"></span><span>POWER ON</span></div>
+      </div>
     </header>
+
     <div class="console">
       <aside class="controls">
         <h2 class="panel-title">Game Setup</h2>
         <label for="core">Console</label>
         <select id="core">
-          <option value="nes">NES</option><option value="snes">SNES</option>
-          <option value="gba">Game Boy Advance</option><option value="nds">Nintendo DS (RetroArch)</option>
-          <option value="gb">Game Boy / Game Boy Color</option><option value="n64">Nintendo 64 (RetroArch)</option>
+          <option value="nes">NES</option>
+          <option value="snes">SNES</option>
+          <option value="gba">Game Boy Advance</option>
+          <option value="nds">Nintendo DS (RetroArch)</option>
+          <option value="gb">Game Boy / Game Boy Color</option>
+          <option value="n64">Nintendo 64 (RetroArch)</option>
           <option value="psx">PlayStation (PS1)</option>
         </select>
         <label for="rom">Choose a game file</label>
@@ -262,147 +131,59 @@
         </div>
         <p id="status" role="status" aria-live="polite">Choose a console, then select a game file.</p>
       </aside>
+
       <section class="screen-area" aria-label="Emulator screen">
         <div class="screen-frame"><div id="game"></div></div>
       </section>
     </div>
   </main>
-  <script>
-    (() => {
-      const startup = document.querySelector("#startup");
-      const skipButton = document.querySelector("#skip-startup");
-      const canvas = document.querySelector("#matrix-rain");
-      const context = canvas.getContext("2d");
-      const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      let drops = [], animationFrame, closed = false;
-      function resizeMatrix() {
-        const scale = Math.min(window.devicePixelRatio || 1, 2);
-        canvas.width = Math.floor(window.innerWidth * scale);
-        canvas.height = Math.floor(window.innerHeight * scale);
-        context.setTransform(scale, 0, 0, scale, 0, 0);
-        drops = Array.from({ length: Math.ceil(window.innerWidth / 18) }, () => Math.random() * (window.innerHeight / 18));
-      }
-      function drawMatrix() {
-        const width = window.innerWidth, height = window.innerHeight;
-        context.fillStyle = "rgba(2,8,5,.12)"; context.fillRect(0,0,width,height);
-        context.font = "15px monospace";
-        for (let i=0; i<drops.length; i++) {
-          context.fillStyle = Math.random() > .975 ? "#e3ffeb" : "#39ff78";
-          context.fillText(String.fromCharCode(0x30a0 + Math.random()*96),i*18,drops[i]*18);
-          if (drops[i]*18 > height && Math.random() > .975) drops[i]=0;
-          drops[i]++;
-        }
-        animationFrame = requestAnimationFrame(drawMatrix);
-      }
-      function closeStartup() {
-        if (closed) return;
-        closed = true; cancelAnimationFrame(animationFrame); startup.classList.add("is-leaving");
-        window.setTimeout(() => startup.remove(),700);
-      }
-      resizeMatrix();
-      if (!reducedMotion) drawMatrix();
-      window.addEventListener("resize",resizeMatrix);
-      skipButton.addEventListener("click",closeStartup);
-      window.addEventListener("keydown",event => { if (event.key === "Enter" || event.key === "Escape") closeStartup(); },{ once: true });
-      window.setTimeout(closeStartup,reducedMotion ? 500 : 4200);
 
-      // Rare, brief layout glitches after startup. They never affect emulator input.
-      if (!reducedMotion) {
-        let glitchTimer;
-        function scheduleLayoutGlitch() {
-          const delay = 7000 + Math.random() * 14000;
-          glitchTimer = window.setTimeout(() => {
-            document.body.classList.add("layout-glitch");
-            window.setTimeout(() => document.body.classList.remove("layout-glitch"), 180);
-            scheduleLayoutGlitch();
-          }, delay);
-        }
-        window.setTimeout(scheduleLayoutGlitch, 5000);
-        document.addEventListener("visibilitychange",() => {
-          if (document.hidden) window.clearTimeout(glitchTimer);
-          else scheduleLayoutGlitch();
-        });
-      }
+  <script>
+    (()=>{
+      const startup=document.querySelector('#startup');
+      const skip=document.querySelector('#skip-startup');
+      const canvas=document.querySelector('#matrix-rain');
+      const ctx=canvas.getContext('2d');
+      const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let drops=[],frame,closed=false;
+      function resize(){const scale=Math.min(window.devicePixelRatio||1,2);canvas.width=innerWidth*scale;canvas.height=innerHeight*scale;ctx.setTransform(scale,0,0,scale,0,0);drops=Array.from({length:Math.ceil(innerWidth/18)},()=>Math.random()*innerHeight/18)}
+      function rain(){ctx.fillStyle='rgba(2,8,5,.12)';ctx.fillRect(0,0,innerWidth,innerHeight);ctx.font='15px monospace';drops.forEach((drop,i)=>{ctx.fillStyle=Math.random()>.975?'#e3ffeb':'#39ff78';ctx.fillText(String.fromCharCode(0x30a0+Math.random()*96),i*18,drop*18);if(drop*18>innerHeight&&Math.random()>.975)drops[i]=0;drops[i]+=1});frame=requestAnimationFrame(rain)}
+      function close(){if(closed)return;closed=true;cancelAnimationFrame(frame);startup.classList.add('is-leaving');setTimeout(()=>startup.remove(),700)}
+      resize();if(!reduced)rain();window.addEventListener('resize',resize);skip.addEventListener('click',close);window.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key==='Escape')close()}, {once:true});setTimeout(close,reduced?500:4200);
     })();
 
-    const DATA_PATH = "https://cdn.emulatorjs.org/stable/data/";
-    const coreSelect = document.querySelector("#core");
-    const romInput = document.querySelector("#rom");
-    const biosInput = document.querySelector("#psx-bios");
-    const biosControl = document.querySelector("#psx-bios-control");
-    const status = document.querySelector("#status");
-    const screenFrame = document.querySelector(".screen-frame");
-    let emulatorStarted = false;
-    const supportedExtensions = {
-      nes: ["nes","fds"], snes: ["smc","sfc"], gba: ["gba"], nds: ["nds"],
-      gb: ["gb","gbc"], n64: ["z64","n64","v64","bin","u1","ndd"], psx: ["bin","cue","iso","img","chd"]
-    };
-    const consoleNames = {
-      nes: "NES", snes: "SUPER NINTENDO", gba: "GAME BOY ADVANCE",
-      nds: "NINTENDO DS", gb: "GAME BOY", n64: "NINTENDO 64", psx: "PLAYSTATION"
-    };
-    coreSelect.addEventListener("change",() => { biosControl.hidden = coreSelect.value !== "psx"; });
+    const DATA_PATH='https://cdn.emulatorjs.org/stable/data/';
+    const coreSelect=document.querySelector('#core');
+    const romInput=document.querySelector('#rom');
+    const biosInput=document.querySelector('#psx-bios');
+    const biosControl=document.querySelector('#psx-bios-control');
+    const status=document.querySelector('#status');
+    const screenFrame=document.querySelector('.screen-frame');
+    let emulatorStarted=false;
+    const supported={nes:['nes','fds'],snes:['smc','sfc'],gba:['gba'],nds:['nds'],gb:['gb','gbc'],n64:['z64','n64','v64','bin','u1','ndd'],psx:['bin','cue','iso','img','chd']};
+    const names={nes:'NES',snes:'SUPER NINTENDO',gba:'GAME BOY ADVANCE',nds:'NINTENDO DS',gb:'GAME BOY',n64:'NINTENDO 64',psx:'PLAYSTATION'};
+    coreSelect.addEventListener('change',()=>{biosControl.hidden=coreSelect.value!=='psx'});
 
-    function showDiskInsertion(core) {
-      const overlay = document.createElement("div");
-      overlay.className = "disk-insert";
-      overlay.setAttribute("aria-hidden","true");
-      overlay.innerHTML = `
-        <div class="disk-scene"><div class="floppy"></div><div class="disk-drive"><div class="drive-slot"></div><span class="drive-light"></span></div><p class="disk-caption">INSERTING GAME</p></div>
-        <div class="boot-message" data-core="${core}"><div class="boot-content"><strong class="boot-console">${consoleNames[core]}</strong><p class="boot-caption">STARTING YOUR GAME…</p></div></div>`;
-      screenFrame.appendChild(overlay);
-      const diskScene = overlay.querySelector(".disk-scene");
-      const bootMessage = overlay.querySelector(".boot-message");
-      const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      const diskDuration = reducedMotion ? 100 : 6400;
-      const bootDuration = reducedMotion ? 1800 : 6000;
-      window.setTimeout(() => {
-        if (!overlay.isConnected) return;
-        diskScene.classList.add("is-hidden"); bootMessage.classList.add("is-visible");
-      },diskDuration);
-      window.setTimeout(() => {
-        if (!overlay.isConnected) return;
-        overlay.classList.add("is-done"); window.setTimeout(() => overlay.remove(),550);
-      },diskDuration + bootDuration);
-      return overlay;
+    function showDiskInsertion(core){
+      const overlay=document.createElement('div');overlay.className='disk-insert';overlay.setAttribute('aria-hidden','true');
+      overlay.innerHTML=`<div class="disk-scene"><div class="disk-drive"></div><p class="disk-caption">INSERTING GAME</p></div><div class="boot-message"><div class="boot-content"><strong class="boot-console">${names[core]}</strong><p>STARTING YOUR GAME…</p></div></div>`;
+      screenFrame.appendChild(overlay);const scene=overlay.querySelector('.disk-scene');const boot=overlay.querySelector('.boot-message');
+      const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;const diskTime=reduced?100:6400;const bootTime=reduced?1800:6000;
+      setTimeout(()=>{if(overlay.isConnected){scene.style.opacity='0';boot.classList.add('is-visible')}},diskTime);
+      setTimeout(()=>{if(overlay.isConnected){overlay.classList.add('is-done');setTimeout(()=>overlay.remove(),550)}},diskTime+bootTime);return overlay;
     }
 
-    romInput.addEventListener("change",() => {
-      const rom = romInput.files[0];
-      if (!rom) return;
-      if (emulatorStarted) { status.textContent = "To load a different game, reload this page first."; return; }
-      const extension = rom.name.split(".").pop().toLowerCase();
-      const core = coreSelect.value;
-      if (!supportedExtensions[core].includes(extension)) {
-        status.textContent = `That file does not look like a ${core.toUpperCase()} game. Choose a matching console or game file.`;
-        romInput.value = ""; return;
-      }
-      if (core === "psx" && !biosInput.files[0]) { status.textContent = "Select your own PlayStation BIOS (.bin) before loading a PS1 game."; return; }
-      if (core === "psx" && !biosInput.files[0].name.toLowerCase().endsWith(".bin")) {
-        status.textContent = "The PlayStation BIOS must be a .bin file."; biosInput.value = ""; return;
-      }
-      emulatorStarted = true;
-      document.body.classList.add("emulator-active");
-      romInput.disabled = true; coreSelect.disabled = true; biosInput.disabled = true;
-      status.textContent = `Loading ${rom.name}…`;
-      const insertionOverlay = showDiskInsertion(core);
-      window.EJS_player = "#game";
-      window.EJS_core = core;
-      window.EJS_gameName = rom.name;
-      window.EJS_gameUrl = rom;
-      window.EJS_pathtodata = DATA_PATH;
-      if (core === "psx") window.EJS_biosUrl = biosInput.files[0];
-      window.EJS_threads = window.crossOriginIsolated === true && typeof SharedArrayBuffer !== "undefined";
-      const loader = document.createElement("script");
-      loader.src = DATA_PATH + "loader.js";
-      loader.onerror = () => {
-        insertionOverlay.remove();
-        status.textContent = "Could not load EmulatorJS. Check your internet connection and try reloading the page.";
-        emulatorStarted = false; document.body.classList.remove("emulator-active");
-        romInput.disabled = false; coreSelect.disabled = false; biosInput.disabled = false;
-      };
-      loader.onload = () => { status.textContent = "Emulator loaded. The selected game's own title/start screen will appear as it boots."; };
-      document.body.appendChild(loader);
+    romInput.addEventListener('change',()=>{
+      const rom=romInput.files[0];if(!rom)return;if(emulatorStarted){status.textContent='To load a different game, reload this page first.';return}
+      const ext=rom.name.split('.').pop().toLowerCase();const core=coreSelect.value;
+      if(!supported[core].includes(ext)){status.textContent=`That file does not look like a ${core.toUpperCase()} game. Choose a matching console or game file.`;romInput.value='';return}
+      if(core==='psx'&&!biosInput.files[0]){status.textContent='Select your own PlayStation BIOS (.bin) before loading a PS1 game.';return}
+      if(core==='psx'&&!biosInput.files[0].name.toLowerCase().endsWith('.bin')){status.textContent='The PlayStation BIOS must be a .bin file.';biosInput.value='';return}
+      emulatorStarted=true;document.body.classList.add('emulator-active');romInput.disabled=true;coreSelect.disabled=true;biosInput.disabled=true;status.textContent=`Loading ${rom.name}…`;
+      const insertion=showDiskInsertion(core);window.EJS_player='#game';window.EJS_core=core;window.EJS_gameName=rom.name;window.EJS_gameUrl=rom;window.EJS_pathtodata=DATA_PATH;if(core==='psx')window.EJS_biosUrl=biosInput.files[0];window.EJS_threads=window.crossOriginIsolated===true&&typeof SharedArrayBuffer!=='undefined';
+      const loader=document.createElement('script');loader.src=DATA_PATH+'loader.js';
+      loader.onerror=()=>{insertion.remove();status.textContent='Could not load EmulatorJS. Check your internet connection and reload the page.';emulatorStarted=false;document.body.classList.remove('emulator-active');romInput.disabled=false;coreSelect.disabled=false;biosInput.disabled=false};
+      loader.onload=()=>{status.textContent="Emulator loaded. The selected game's title screen will appear as it boots."};document.body.appendChild(loader);
     });
   </script>
 </body>
