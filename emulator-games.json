@@ -3,6 +3,6 @@
     "title": "Super Mario Bros (NES)",
     "console": "nes",
     "description": "good gmae",
-    "rom": "./roms/Super Mario Bros. (Europe).nes"
+    "rom": "rom": "./rom/Super%20Mario%20Bros.%20(Europe).nes""
   }
 ]
