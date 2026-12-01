@@ -3,6 +3,6 @@
     "title": "Super Mario Bros (NES)",
     "console": "nes",
     "description": "Replace this example with a game you have permission to distribute.",
-    "rom": "./roms/example-homebrew.nes"
+    "rom": "./roms/super-mario-bros.nes"
   }
 ]
