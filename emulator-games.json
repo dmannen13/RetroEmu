@@ -28,11 +28,6 @@
     "console": "nes",
     "description": "NES game.",
     "rom": "./rom/Punch-in.nes"
-  },
-  {
-    "title": "Duck Hunt (NES)",
-    "console": "nes",
-    "description": "NES game.",
-    "rom": "./rom/Duck Hunt.nes"
+ 
   }
 ]
