@@ -10,5 +10,11 @@
     "console": "nes",
     "description": "NES game.",
     "rom": "./rom/Pac-Man (Europe).nes"
+  },
+  {
+    "title": "Donkey Kong (NES)",
+    "console": "nes",
+    "description": "NES game.",
+    "rom": "./rom/Donkey Kong.nes"
   }
 ]
