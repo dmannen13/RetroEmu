@@ -52,5 +52,5 @@
     "console": "nes",
     "description": "NES game.",
     "rom": "./rom/Tetris.nes"
-  },
- 
+  }
+]
