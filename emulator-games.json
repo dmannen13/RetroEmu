@@ -57,6 +57,6 @@
     "title": "Metroid (NES)",
     "console": "nes",
     "description": "NES game.",
-    "rom": "./rom/metroid.nes"
+    "rom": "./rom/Metroid.nes"
   }
 ]
