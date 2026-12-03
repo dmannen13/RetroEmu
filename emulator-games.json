@@ -76,5 +76,11 @@
     "console": "nes",
     "description": "NES game.",
     "rom": "./rom/Ninja Gaiden.nes"
+  },
+  {
+    "title": "Kirby's Adventure (NES)",
+    "console": "nes",
+    "description": "NES game.",
+    "rom": "./rom/Kirbys Adventure.nes"
   }
 ]
