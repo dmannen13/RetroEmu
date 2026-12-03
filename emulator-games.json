@@ -52,5 +52,11 @@
     "console": "nes",
     "description": "NES game.",
     "rom": "./rom/Tetris.nes"
+  },
+  {
+    "title": "The Legend of Zelda (NES)",
+    "console": "nes",
+    "description": "NES game.",
+    "rom": "./rom/legend of zelda.nes"
   }
 ]
