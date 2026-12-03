@@ -73,7 +73,8 @@
   },
   {
     "title": "Ninja Gaiden (NES)",
-    "console": "nes",\n    "description": "NES game.",
+    "console": "nes",
+    "description": "NES game.",
     "rom": "./rom/Ninja Gaiden.nes"
   }
 ]
