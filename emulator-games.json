@@ -54,15 +54,9 @@
     "rom": "./rom/Tetris.nes"
   },
   {
-    "title": "The Legend of Zelda (NES)",
+    "title": "Metroid (NES)",
     "console": "nes",
     "description": "NES game.",
-    "rom": "./rom/Legend of Zelda.nes"
-  },
-  {
-    "title": "DuckTales (NES)",
-    "console": "nes",
-    "description": "NES game.",
-    "rom": "./rom/DuckTales.nes"
+    "rom": "./rom/metroid.nes"
   }
 ]
