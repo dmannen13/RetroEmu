@@ -5,459 +5,109 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#101710">
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <link rel="stylesheet" href="./glitch.css">
   <title>RetroEmu — Your old-school game room</title>
   <style>
-    :root {
-      color-scheme: dark;
-      --case: #1b211a;
-      --case-light: #252d23;
-      --screen: #071109;
-      --green: #9ee493;
-      --green-bright: #c5ffb8;
-      --muted: #9ba995;
-      --border: #53614e;
-      --button: #313a2e;
-    }
-
-    * { box-sizing: border-box; }
-
-    body {
-      min-height: 100vh;
-      margin: 0;
-      padding: 1px 0 32px;
-      color: var(--green-bright);
-      background: #101710;
-      font-family: "Courier New", Courier, monospace;
-      line-height: 1.5;
-    }
-
-    button, input, select { font: inherit; }
-
-    .computer {
-      width: min(1120px, calc(100% - 32px));
-      margin: 30px auto;
-      overflow: hidden;
-      border: 1px solid #68745f;
-      border-radius: 12px;
-      background: var(--case);
-      box-shadow: 0 18px 60px #0009, inset 0 1px #ffffff12;
-    }
-
-    .topbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 20px;
-      padding: 18px 24px;
-      border-bottom: 1px solid var(--border);
-      background: linear-gradient(180deg, #30392d, var(--case-light));
-    }
-
-    .brand { display: flex; align-items: center; gap: 13px; }
-    .brand-mark {
-      display: grid;
-      width: 44px;
-      height: 44px;
-      place-items: center;
-      border: 1px solid #87977d;
-      border-radius: 8px;
-      color: var(--green-bright);
-      background: #141b13;
-      font-size: 23px;
-      font-weight: 700;
-      box-shadow: 0 3px 0 #111;
-    }
-
-    h1 {
-      margin: 0;
-      color: var(--green-bright);
-      font-family: Impact, Haettenschweiler, "Arial Black", sans-serif;
-      font-size: clamp(24px, 4vw, 36px);
-      letter-spacing: 2px;
-      line-height: 1;
-    }
-
-    .tagline { margin: 4px 0 0; color: var(--muted); font-size: 12px; }
-    .topbar-links { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 9px; }
-
-    .topbar a {
-      display: inline-flex;
-      align-items: center;
-      min-height: 36px;
-      padding: 7px 11px;
-      border: 1px solid var(--border);
-      border-radius: 5px;
-      color: var(--green-bright);
-      background: #171e16;
-      font-size: 11px;
-      text-decoration: none;
-    }
-
-    .topbar a:hover, .topbar a:focus-visible {
-      border-color: var(--green);
-      background: #263323;
-      outline: 2px solid var(--green);
-      outline-offset: 2px;
-    }
-
-    .layout { display: grid; grid-template-columns: 280px minmax(0, 1fr); }
-
-    .settings {
-      padding: 23px;
-      border-right: 1px solid var(--border);
-      background: #20271e;
-    }
-
-    h2 { margin: 0 0 7px; color: var(--green-bright); font-size: 18px; }
-    .intro { margin: 0 0 20px; color: var(--muted); font-size: 12px; }
-    label { display: block; margin: 16px 0 7px; color: var(--green); font-size: 12px; font-weight: 700; }
-
-    select, input[type="file"] {
-      width: 100%;
-      min-height: 42px;
-      padding: 8px;
-      border: 1px solid #697662;
-      border-radius: 5px;
-      color: var(--green-bright);
-      background: #111710;
-      font-size: 12px;
-    }
-
-    select:focus-visible, input:focus-visible {
-      outline: 2px solid var(--green);
-      outline-offset: 2px;
-    }
-
-    input[type="file"]::file-selector-button {
-      margin-right: 8px;
-      padding: 6px 8px;
-      border: 1px solid var(--border);
-      border-radius: 3px;
-      color: var(--green-bright);
-      background: var(--button);
-      cursor: pointer;
-    }
-
-    select:disabled, input:disabled { cursor: not-allowed; opacity: .6; }
-    .help-text { margin: 7px 0 0; color: var(--muted); font-size: 11px; }
-
-    #status {
-      min-height: 58px;
-      margin: 20px 0 0;
-      padding: 11px;
-      border: 1px solid var(--border);
-      border-radius: 5px;
-      color: var(--green);
-      background: #111710;
-      font-size: 12px;
-      overflow-wrap: anywhere;
-    }
-
-    .screen-area { min-width: 0; padding: 24px; }
-    .screen-label { margin: 0 0 9px; color: var(--muted); font-size: 11px; letter-spacing: .08em; }
-
-    .monitor {
-      position: relative;
-      padding: 12px;
-      border: 1px solid #667260;
-      border-radius: 10px;
-      background: #252d23;
-      box-shadow: inset 0 1px #ffffff12, 0 8px 18px #0005;
-    }
-
-    #game {
-      position: relative;
-      width: 100%;
-      height: clamp(360px, 65vh, 640px);
-      overflow: hidden;
-      border: 1px solid #344631;
-      border-radius: 5px;
-      background: var(--screen);
-      contain: layout paint size;
-    }
-
-    #game iframe, #game canvas { max-width: 100%; max-height: 100%; }
-
-    #game:empty::before {
-      content: "Ready when you are. Pick a game to begin.";
-      display: grid;
-      height: 100%;
-      padding: 20px;
-      place-items: center;
-      color: var(--green);
-      font-size: clamp(14px, 2.4vw, 20px);
-      text-align: center;
-    }
-
-    .disk-insert {
-      position: absolute;
-      z-index: 20;
-      inset: 12px;
-      display: grid;
-      place-items: center;
-      overflow: hidden;
-      border: 1px solid #53614e;
-      border-radius: 5px;
-      background: rgba(5, 12, 6, .97);
-      pointer-events: none;
-      transition: opacity .45s ease;
-    }
-
-    .disk-insert.is-done { opacity: 0; }
-    .disk-scene { display: grid; justify-items: center; width: min(260px, 85%); transition: opacity .25s ease; }
-    .drive { position: relative; width: 100%; height: 76px; border: 3px solid #899681; border-radius: 5px; background: #20291e; }
-    .drive::before { content: ""; position: absolute; top: 24px; left: 18px; right: 18px; height: 10px; border: 2px solid #111; background: #080d08; }
-    .drive::after { content: "DISK DRIVE"; position: absolute; right: 8px; bottom: 4px; color: var(--muted); font-size: 8px; letter-spacing: .1em; }
-
-    .disk {
-      position: absolute;
-      top: -135px;
-      left: 50%;
-      width: 88px;
-      height: 88px;
-      border: 3px solid #182016;
-      border-radius: 5px;
-      background: #b7c3a9;
-      box-shadow: 0 5px 12px #0009;
-      animation: insert-disk 1.55s cubic-bezier(.2,.7,.25,1) forwards;
-    }
-
-    .disk::before { content: ""; position: absolute; top: 0; left: 19px; width: 44px; height: 24px; border: 3px solid #182016; border-top: 0; background: #d7ddcb; }
-    .disk::after { content: "GAME DISK"; position: absolute; right: 8px; bottom: 9px; left: 8px; padding: 3px; border: 1px solid #263323; color: #233020; background: #e4e6d7; font-size: 9px; font-weight: 700; text-align: center; }
-
-    .boot-message {
-      position: absolute;
-      inset: 0;
-      display: grid;
-      padding: 18px;
-      place-items: center;
-      color: var(--green);
-      background: var(--screen);
-      opacity: 0;
-      visibility: hidden;
-      text-align: center;
-      transition: opacity .25s ease;
-    }
-
-    .boot-message.is-visible { opacity: 1; visibility: visible; }
-    .boot-card { width: min(400px, 100%); padding: 22px 14px; border: 1px solid var(--border); }
-    .boot-card strong { display: block; margin-bottom: 8px; color: var(--green-bright); font-size: clamp(20px, 4vw, 32px); }
-    .boot-card span { font-size: 12px; }
-
-    @keyframes insert-disk {
-      0% { transform: translateY(0) rotate(-7deg); }
-      48% { transform: translateY(167px) rotate(0); }
-      70% { transform: translateY(167px); }
-      100% { transform: translateY(225px) scale(.9); opacity: 0; }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after { scroll-behavior: auto !important; }
-      .disk { animation-duration: .01ms; }
-      .disk-insert, .disk-scene, .boot-message { transition-duration: .01ms; }
-    }
-
-    @media (max-width: 760px) {
-      .computer { width: calc(100% - 20px); margin: 12px auto; }
-      .topbar { align-items: flex-start; padding: 15px; }
-      .topbar-links { max-width: 42%; gap: 6px; }
-      .topbar a { padding: 6px 8px; font-size: 10px; }
-      .layout { grid-template-columns: 1fr; }
-      .settings { border-right: 0; border-bottom: 1px solid var(--border); }
-      .screen-area { padding: 15px; }
-      #game { height: clamp(300px, 58vh, 520px); }
-    }
-
-    @media (max-width: 420px) {
-      .brand { gap: 8px; }
-      .brand-mark { width: 36px; height: 36px; }
-      .tagline { max-width: 170px; font-size: 10px; }
-      .topbar-links { max-width: 38%; }
-      .topbar a { font-size: 9px; }
-    }
+    :root{color-scheme:dark;--case:#1b211a;--case-light:#252d23;--screen:#071109;--green:#9ee493;--bright:#c5ffb8;--muted:#9ba995;--border:#53614e;--button:#313a2e}
+    *{box-sizing:border-box}
+    body{min-height:100vh;margin:0;padding:1px 0 32px;color:var(--bright);background:#101710;font:15px/1.5 "Courier New",Courier,monospace}
+    button,input,select{font:inherit}
+    .computer{width:min(1120px,calc(100% - 32px));margin:30px auto;overflow:hidden;border:1px solid #68745f;border-radius:12px;background:var(--case);box-shadow:0 18px 60px #0009,inset 0 1px #ffffff12}
+    .topbar{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:18px 24px;border-bottom:1px solid var(--border);background:linear-gradient(180deg,#30392d,var(--case-light))}
+    .brand{display:flex;align-items:center;gap:13px}
+    .brand-mark{display:grid;width:44px;height:44px;place-items:center;border:1px solid #87977d;border-radius:8px;color:var(--bright);background:#141b13;font-size:23px;font-weight:700;box-shadow:0 3px #111}
+    h1{margin:0;color:var(--bright);font:clamp(24px,4vw,36px)/1 Impact,Haettenschweiler,"Arial Black",sans-serif;letter-spacing:2px}
+    .tagline{margin:4px 0 0;color:var(--muted);font-size:12px}
+    .topbar-links{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:9px}
+    .topbar a{display:inline-flex;align-items:center;min-height:36px;padding:7px 11px;border:1px solid var(--border);border-radius:5px;color:var(--bright);background:#171e16;font-size:11px;text-decoration:none}
+    .topbar a:hover,.topbar a:focus-visible{border-color:var(--green);background:#263323;outline:2px solid var(--green);outline-offset:2px}
+    .layout{display:grid;grid-template-columns:280px minmax(0,1fr)}
+    .settings{padding:23px;border-right:1px solid var(--border);background:#20271e}
+    h2{margin:0 0 7px;color:var(--bright);font-size:18px}
+    .intro{margin:0 0 20px;color:var(--muted);font-size:12px}
+    label{display:block;margin:16px 0 7px;color:var(--green);font-size:12px;font-weight:700}
+    select,input[type=file]{width:100%;min-height:42px;padding:8px;border:1px solid #697662;border-radius:5px;color:var(--bright);background:#111710;font-size:12px}
+    select:focus-visible,input:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+    input[type=file]::file-selector-button{margin-right:8px;padding:6px 8px;border:1px solid var(--border);border-radius:3px;color:var(--bright);background:var(--button);cursor:pointer}
+    select:disabled,input:disabled{cursor:not-allowed;opacity:.6}
+    .help-text{margin:7px 0 0;color:var(--muted);font-size:11px}
+    #status{min-height:58px;margin:20px 0 0;padding:11px;border:1px solid var(--border);border-radius:5px;color:var(--green);background:#111710;font-size:12px;overflow-wrap:anywhere}
+    .screen-area{min-width:0;padding:24px}
+    .screen-label{margin:0 0 9px;color:var(--muted);font-size:11px;letter-spacing:.08em}
+    .monitor{position:relative;padding:12px;border:1px solid #667260;border-radius:10px;background:#252d23;box-shadow:inset 0 1px #ffffff12,0 8px 18px #0005}
+    #game{position:relative;width:100%;height:clamp(360px,65vh,640px);overflow:hidden;border:1px solid #344631;border-radius:5px;background:var(--screen);contain:layout paint size}
+    #game iframe,#game canvas{max-width:100%;max-height:100%}
+    #game:empty::before{content:"Ready when you are. Pick a game to begin.";display:grid;height:100%;padding:20px;place-items:center;color:var(--green);font-size:clamp(14px,2.4vw,20px);text-align:center}
+    .disk-insert{position:absolute;z-index:20;inset:12px;display:grid;place-items:center;overflow:hidden;border:1px solid var(--border);border-radius:5px;background:rgba(5,12,6,.97);pointer-events:none;transition:opacity .45s ease}
+    .disk-insert.is-done{opacity:0}
+    .disk-scene{display:grid;justify-items:center;width:min(260px,85%);transition:opacity .25s ease}
+    .drive{position:relative;width:100%;height:76px;border:3px solid #899681;border-radius:5px;background:#20291e}
+    .drive:before{content:"";position:absolute;top:24px;left:18px;right:18px;height:10px;border:2px solid #111;background:#080d08}
+    .drive:after{content:"DISK DRIVE";position:absolute;right:8px;bottom:4px;color:var(--muted);font-size:8px;letter-spacing:.1em}
+    .disk{position:absolute;top:-135px;left:50%;width:88px;height:88px;border:3px solid #182016;border-radius:5px;background:#b7c3a9;box-shadow:0 5px 12px #0009;animation:insert-disk 1.55s cubic-bezier(.2,.7,.25,1) forwards}
+    .disk:before{content:"";position:absolute;top:0;left:19px;width:44px;height:24px;border:3px solid #182016;border-top:0;background:#d7ddcb}
+    .disk:after{content:"GAME DISK";position:absolute;right:8px;bottom:9px;left:8px;padding:3px;border:1px solid #263323;color:#233020;background:#e4e6d7;font-size:9px;font-weight:700;text-align:center}
+    .boot-message{position:absolute;inset:0;display:grid;padding:18px;place-items:center;color:var(--green);background:var(--screen);opacity:0;visibility:hidden;text-align:center;transition:opacity .25s ease}
+    .boot-message.is-visible{opacity:1;visibility:visible}
+    .boot-card{width:min(400px,100%);padding:22px 14px;border:1px solid var(--border)}
+    .boot-card strong{display:block;margin-bottom:8px;color:var(--bright);font-size:clamp(20px,4vw,32px)}
+    .boot-card span{font-size:12px}
+    @keyframes insert-disk{0%{transform:translateY(0) rotate(-7deg)}48%{transform:translateY(167px) rotate(0)}70%{transform:translateY(167px)}100%{transform:translateY(225px) scale(.9);opacity:0}}
+    @media(prefers-reduced-motion:reduce){.disk{animation-duration:.01ms}.disk-insert,.disk-scene,.boot-message{transition-duration:.01ms}}
+    @media(max-width:760px){.computer{width:calc(100% - 20px);margin:12px auto}.topbar{align-items:flex-start;padding:15px}.topbar-links{max-width:42%;gap:6px}.topbar a{padding:6px 8px;font-size:10px}.layout{grid-template-columns:1fr}.settings{border-right:0;border-bottom:1px solid var(--border)}.screen-area{padding:15px}#game{height:clamp(300px,58vh,520px)}}
+    @media(max-width:420px){.brand{gap:8px}.brand-mark{width:36px;height:36px}.tagline{max-width:170px;font-size:10px}.topbar-links{max-width:38%}.topbar a{font-size:9px}}
   </style>
 </head>
 <body>
   <main class="computer">
     <header class="topbar">
-      <div class="brand">
-        <div class="brand-mark" aria-hidden="true">R</div>
-        <div>
-          <h1>RetroEmu</h1>
-          <p class="tagline">A little corner for the games we grew up with.</p>
-        </div>
-      </div>
-      <nav class="topbar-links" aria-label="More RetroEmu pages">
-        <a href="./games.html">Game library</a>
-        <a href="./emulator-library.html">About the emulators</a>
-      </nav>
+      <div class="brand"><div class="brand-mark" aria-hidden="true">R</div><div><h1>RetroEmu</h1><p class="tagline">A little corner for the games we grew up with.</p></div></div>
+      <nav class="topbar-links" aria-label="More RetroEmu pages"><a href="./games.html">Game library</a><a href="./emulator-library.html">About the emulators</a></nav>
     </header>
-
     <div class="layout">
       <aside class="settings">
-        <h2>Let's get a game going</h2>
-        <p class="intro">Choose the console first, then pick a game file from your device.</p>
-
+        <h2>Let's get a game going</h2><p class="intro">Choose the console first, then pick a game file from your device.</p>
         <label for="core">Console</label>
-        <select id="core">
-          <option value="nes">Nintendo (NES)</option>
-          <option value="snes">Super Nintendo</option>
-          <option value="gba">Game Boy Advance</option>
-          <option value="nds">Nintendo DS</option>
-          <option value="gb">Game Boy / Game Boy Color</option>
-          <option value="n64">Nintendo 64</option>
-          <option value="psx">PlayStation (PS1)</option>
-        </select>
-
+        <select id="core"><option value="nes">Nintendo (NES)</option><option value="snes">Super Nintendo</option><option value="gba">Game Boy Advance</option><option value="nds">Nintendo DS</option><option value="gb">Game Boy / Game Boy Color</option><option value="n64">Nintendo 64</option><option value="psx">PlayStation (PS1)</option></select>
         <label for="rom">Game file</label>
         <input id="rom" type="file" accept=".nes,.fds,.smc,.sfc,.gba,.nds,.gb,.gbc,.z64,.n64,.v64,.bin,.u1,.ndd,.cue,.iso,.img,.chd">
         <p class="help-text">Choose a game file you have the right to use.</p>
-
-        <div id="psx-bios-control" hidden>
-          <label for="psx-bios">PlayStation BIOS (.bin)</label>
-          <input id="psx-bios" type="file" accept=".bin">
-          <p class="help-text">For PS1 games, select your own BIOS file. It isn't included here.</p>
-        </div>
-
+        <div id="psx-bios-control" hidden><label for="psx-bios">PlayStation BIOS (.bin)</label><input id="psx-bios" type="file" accept=".bin"><p class="help-text">For PS1 games, select your own BIOS file. It isn't included here.</p></div>
         <p id="status" role="status" aria-live="polite">Ready. Pick a console and game file to start.</p>
       </aside>
-
-      <section class="screen-area" aria-label="Emulator screen">
-        <p class="screen-label">YOUR SCREEN</p>
-        <div class="monitor"><div id="game"></div></div>
-      </section>
+      <section class="screen-area" aria-label="Emulator screen"><p class="screen-label">YOUR SCREEN</p><div class="monitor"><div id="game"></div></div></section>
     </div>
   </main>
-
   <script>
-    (() => {
-      const DATA_PATH = 'https://cdn.emulatorjs.org/stable/data/';
-      const coreSelect = document.querySelector('#core');
-      const romInput = document.querySelector('#rom');
-      const biosInput = document.querySelector('#psx-bios');
-      const biosControl = document.querySelector('#psx-bios-control');
-      const status = document.querySelector('#status');
-      const monitor = document.querySelector('.monitor');
-      let emulatorStarted = false;
-
-      const supportedFiles = {
-        nes: ['nes', 'fds'],
-        snes: ['smc', 'sfc'],
-        gba: ['gba'],
-        nds: ['nds'],
-        gb: ['gb', 'gbc'],
-        n64: ['z64', 'n64', 'v64', 'bin', 'u1', 'ndd'],
-        psx: ['bin', 'cue', 'iso', 'img', 'chd']
-      };
-
-      const consoleNames = {
-        nes: 'Nintendo', snes: 'Super Nintendo', gba: 'Game Boy Advance',
-        nds: 'Nintendo DS', gb: 'Game Boy', n64: 'Nintendo 64', psx: 'PlayStation'
-      };
-
-      coreSelect.addEventListener('change', () => {
-        biosControl.hidden = coreSelect.value !== 'psx';
-      });
-
-      function showDiskInsertion(consoleName) {
-        const overlay = document.createElement('div');
-        overlay.className = 'disk-insert';
-        overlay.setAttribute('aria-hidden', 'true');
-        overlay.innerHTML = `
-          <div class="disk-scene">
-            <div class="drive"><div class="disk"></div></div>
-          </div>
-          <div class="boot-message">
-            <div class="boot-card">
-              <strong>Starting up…</strong>
-              <span>${consoleName} is getting your game ready.</span>
-            </div>
-          </div>`;
-        monitor.appendChild(overlay);
-
-        const scene = overlay.querySelector('.disk-scene');
-        const boot = overlay.querySelector('.boot-message');
-        const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        const insertDuration = reduceMotion ? 80 : 1550;
-
-        const bootTimer = window.setTimeout(() => {
-          if (!overlay.isConnected) return;
-          scene.style.opacity = '0';
-          boot.classList.add('is-visible');
-        }, insertDuration);
-
-        const hideTimer = window.setTimeout(() => {
-          if (!overlay.isConnected) return;
-          overlay.classList.add('is-done');
-          window.setTimeout(() => overlay.remove(), 500);
-        }, insertDuration + (reduceMotion ? 700 : 1300));
-
-        return {
-          element: overlay,
-          remove() {
-            window.clearTimeout(bootTimer);
-            window.clearTimeout(hideTimer);
-            overlay.remove();
-          }
-        };
+    (()=>{
+      const DATA_PATH='https://cdn.emulatorjs.org/stable/data/';
+      const coreSelect=document.querySelector('#core'),romInput=document.querySelector('#rom'),biosInput=document.querySelector('#psx-bios'),biosControl=document.querySelector('#psx-bios-control'),status=document.querySelector('#status'),monitor=document.querySelector('.monitor');
+      let emulatorStarted=false;
+      const supportedFiles={nes:['nes','fds'],snes:['smc','sfc'],gba:['gba'],nds:['nds'],gb:['gb','gbc'],n64:['z64','n64','v64','bin','u1','ndd'],psx:['bin','cue','iso','img','chd']};
+      const consoleNames={nes:'Nintendo',snes:'Super Nintendo',gba:'Game Boy Advance',nds:'Nintendo DS',gb:'Game Boy',n64:'Nintendo 64',psx:'PlayStation'};
+      coreSelect.addEventListener('change',()=>{biosControl.hidden=coreSelect.value!=='psx'});
+      function showDiskInsertion(consoleName){
+        const overlay=document.createElement('div');overlay.className='disk-insert';overlay.setAttribute('aria-hidden','true');
+        overlay.innerHTML=`<div class="disk-scene"><div class="drive"><div class="disk"></div></div></div><div class="boot-message"><div class="boot-card"><strong>Starting up…</strong><span>${consoleName} is getting your game ready.</span></div></div>`;monitor.appendChild(overlay);
+        const scene=overlay.querySelector('.disk-scene'),boot=overlay.querySelector('.boot-message'),reduceMotion=window.matchMedia('(prefers-reduced-motion: reduce)').matches,delay=reduceMotion?80:1550;
+        const bootTimer=setTimeout(()=>{if(overlay.isConnected){scene.style.opacity='0';boot.classList.add('is-visible')}},delay);
+        const hideTimer=setTimeout(()=>{if(overlay.isConnected){overlay.classList.add('is-done');setTimeout(()=>overlay.remove(),500)}},delay+(reduceMotion?700:1300));
+        return{remove(){clearTimeout(bootTimer);clearTimeout(hideTimer);overlay.remove()}};
       }
-
-      romInput.addEventListener('change', () => {
-        const game = romInput.files[0];
-        if (!game) return;
-
-        if (emulatorStarted) {
-          status.textContent = 'Reload the page before choosing another game.';
-          return;
-        }
-
-        const core = coreSelect.value;
-        const extension = game.name.split('.').pop().toLowerCase();
-        if (!supportedFiles[core].includes(extension)) {
-          status.textContent = `That file doesn't look like a ${consoleNames[core]} game. Check the console and try again.`;
-          romInput.value = '';
-          return;
-        }
-
-        const bios = biosInput.files[0];
-        if (core === 'psx' && !bios) {
-          status.textContent = 'Choose your PlayStation BIOS file before starting a game.';
-          return;
-        }
-        if (core === 'psx' && !bios.name.toLowerCase().endsWith('.bin')) {
-          status.textContent = 'The PlayStation BIOS should be a .bin file.';
-          biosInput.value = '';
-          return;
-        }
-
-        emulatorStarted = true;
-        romInput.disabled = true;
-        coreSelect.disabled = true;
-        biosInput.disabled = true;
-        status.textContent = `Loading ${game.name}…`;
-        const insertion = showDiskInsertion(consoleNames[core]);
-
-        window.EJS_player = '#game';
-        window.EJS_core = core;
-        window.EJS_gameName = game.name;
-        window.EJS_gameUrl = game;
-        window.EJS_pathtodata = DATA_PATH;
-        if (core === 'psx') window.EJS_biosUrl = bios;
-
-        const loader = document.createElement('script');
-        loader.src = DATA_PATH + 'loader.js';
-        loader.onerror = () => {
-          insertion.remove();
-          status.textContent = 'The emulator could not load. Check your connection, then reload the page and try again.';
-          emulatorStarted = false;
-          romInput.disabled = false;
-          coreSelect.disabled = false;
-          biosInput.disabled = false;
-        };
-        loader.onload = () => {
-          status.textContent = 'Game is starting. Hope you enjoy the trip back.';
-        };
-        document.body.appendChild(loader);
+      romInput.addEventListener('change',()=>{
+        const game=romInput.files[0];if(!game)return;
+        if(emulatorStarted){status.textContent='Reload the page before choosing another game.';return}
+        const core=coreSelect.value,extension=game.name.split('.').pop().toLowerCase();
+        if(!supportedFiles[core].includes(extension)){status.textContent=`That file doesn't look like a ${consoleNames[core]} game. Check the console and try again.`;romInput.value='';return}
+        const bios=biosInput.files[0];
+        if(core==='psx'&&!bios){status.textContent='Choose your PlayStation BIOS file before starting a game.';return}
+        if(core==='psx'&&!bios.name.toLowerCase().endsWith('.bin')){status.textContent='The PlayStation BIOS should be a .bin file.';biosInput.value='';return}
+        emulatorStarted=true;romInput.disabled=true;coreSelect.disabled=true;biosInput.disabled=true;status.textContent=`Loading ${game.name}…`;
+        const insertion=showDiskInsertion(consoleNames[core]);
+        window.EJS_player='#game';window.EJS_core=core;window.EJS_gameName=game.name;window.EJS_gameUrl=game;window.EJS_pathtodata=DATA_PATH;if(core==='psx')window.EJS_biosUrl=bios;
+        const loader=document.createElement('script');loader.src=DATA_PATH+'loader.js';
+        loader.onerror=()=>{insertion.remove();status.textContent='The emulator could not load. Check your connection, then reload the page and try again.';emulatorStarted=false;romInput.disabled=false;coreSelect.disabled=false;biosInput.disabled=false};
+        loader.onload=()=>{status.textContent='Game is starting. Hope you enjoy the trip back.'};document.body.appendChild(loader);
       });
     })();
   </script>
