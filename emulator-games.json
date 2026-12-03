@@ -58,5 +58,22 @@
     "console": "nes",
     "description": "NES game.",
     "rom": "./rom/Metroid.nes"
+  },
+  {
+    "title": "DuckTales (NES)",
+    "console": "nes",
+    "description": "NES game.",
+    "rom": "./rom/DuckTales.nes"
+  },
+  {
+    "title": "The Legend of Zelda (NES)",
+    "console": "nes",
+    "description": "NES game.",
+    "rom": "./rom/Legend of Zelda.nes"
+  },
+  {
+    "title": "Ninja Gaiden (NES)",
+    "console": "nes",\n    "description": "NES game.",
+    "rom": "./rom/Ninja Gaiden.nes"
   }
 ]
