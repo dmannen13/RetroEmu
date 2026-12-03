@@ -15,12 +15,13 @@
     .computer{width:min(1120px,calc(100% - 32px));margin:30px auto;overflow:hidden;border:1px solid #68745f;border-radius:12px;background:var(--case);box-shadow:0 18px 60px #0009,inset 0 1px #ffffff12}
     .topbar{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:18px 24px;border-bottom:1px solid var(--border);background:linear-gradient(180deg,#30392d,var(--case-light))}
     .brand{display:flex;align-items:center;gap:13px}
-    .brand-mark{display:grid;width:44px;height:44px;place-items:center;border:1px solid #87977d;border-radius:8px;color:var(--bright);background:#141b13;font-size:23px;font-weight:700;box-shadow:0 3px #111}
+    .brand-mark{display:grid;width:44px;height:44px;place-items:center;border:1px solid #87977d;border-radius:8px;color:var(--bright);background:#141b13;font-size:23px;font-weight:700;box-shadow:0 3px 0 #111}
     h1{margin:0;color:var(--bright);font:clamp(24px,4vw,36px)/1 Impact,Haettenschweiler,"Arial Black",sans-serif;letter-spacing:2px}
     .tagline{margin:4px 0 0;color:var(--muted);font-size:12px}
     .topbar-links{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:9px}
     .topbar a{display:inline-flex;align-items:center;min-height:36px;padding:7px 11px;border:1px solid var(--border);border-radius:5px;color:var(--bright);background:#171e16;font-size:11px;text-decoration:none}
     .topbar a:hover,.topbar a:focus-visible{border-color:var(--green);background:#263323;outline:2px solid var(--green);outline-offset:2px}
+    .nav-hint{margin:10px 0 0;color:var(--muted);font-size:10px;text-align:right}
     .layout{display:grid;grid-template-columns:280px minmax(0,1fr)}
     .settings{padding:23px;border-right:1px solid var(--border);background:#20271e}
     h2{margin:0 0 7px;color:var(--bright);font-size:18px}
@@ -39,8 +40,7 @@
     #game iframe,#game canvas{max-width:100%;max-height:100%}
     #game:empty::before{content:"Ready when you are. Pick a game to begin.";display:grid;height:100%;padding:20px;place-items:center;color:var(--green);font-size:clamp(14px,2.4vw,20px);text-align:center}
     .disk-insert{position:absolute;z-index:20;inset:12px;display:grid;place-items:center;overflow:hidden;border:1px solid var(--border);border-radius:5px;background:rgba(5,12,6,.97);pointer-events:none;transition:opacity .45s ease}
-    .disk-insert.is-done{opacity:0}
-    .disk-scene{display:grid;justify-items:center;width:min(260px,85%);transition:opacity .25s ease}
+    .disk-insert.is-done{opacity:0}.disk-scene{display:grid;justify-items:center;width:min(260px,85%);transition:opacity .25s ease}
     .drive{position:relative;width:100%;height:76px;border:3px solid #899681;border-radius:5px;background:#20291e}
     .drive:before{content:"";position:absolute;top:24px;left:18px;right:18px;height:10px;border:2px solid #111;background:#080d08}
     .drive:after{content:"DISK DRIVE";position:absolute;right:8px;bottom:4px;color:var(--muted);font-size:8px;letter-spacing:.1em}
@@ -48,13 +48,11 @@
     .disk:before{content:"";position:absolute;top:0;left:19px;width:44px;height:24px;border:3px solid #182016;border-top:0;background:#d7ddcb}
     .disk:after{content:"GAME DISK";position:absolute;right:8px;bottom:9px;left:8px;padding:3px;border:1px solid #263323;color:#233020;background:#e4e6d7;font-size:9px;font-weight:700;text-align:center}
     .boot-message{position:absolute;inset:0;display:grid;padding:18px;place-items:center;color:var(--green);background:var(--screen);opacity:0;visibility:hidden;text-align:center;transition:opacity .25s ease}
-    .boot-message.is-visible{opacity:1;visibility:visible}
-    .boot-card{width:min(400px,100%);padding:22px 14px;border:1px solid var(--border)}
-    .boot-card strong{display:block;margin-bottom:8px;color:var(--bright);font-size:clamp(20px,4vw,32px)}
-    .boot-card span{font-size:12px}
+    .boot-message.is-visible{opacity:1;visibility:visible}.boot-card{width:min(400px,100%);padding:22px 14px;border:1px solid var(--border)}
+    .boot-card strong{display:block;margin-bottom:8px;color:var(--bright);font-size:clamp(20px,4vw,32px)}.boot-card span{font-size:12px}
     @keyframes insert-disk{0%{transform:translateY(0) rotate(-7deg)}48%{transform:translateY(167px) rotate(0)}70%{transform:translateY(167px)}100%{transform:translateY(225px) scale(.9);opacity:0}}
     @media(prefers-reduced-motion:reduce){.disk{animation-duration:.01ms}.disk-insert,.disk-scene,.boot-message{transition-duration:.01ms}}
-    @media(max-width:760px){.computer{width:calc(100% - 20px);margin:12px auto}.topbar{align-items:flex-start;padding:15px}.topbar-links{max-width:42%;gap:6px}.topbar a{padding:6px 8px;font-size:10px}.layout{grid-template-columns:1fr}.settings{border-right:0;border-bottom:1px solid var(--border)}.screen-area{padding:15px}#game{height:clamp(300px,58vh,520px)}}
+    @media(max-width:760px){.computer{width:calc(100% - 20px);margin:12px auto}.topbar{align-items:flex-start;padding:15px}.topbar-links{max-width:42%;gap:6px}.topbar a{padding:6px 8px;font-size:10px}.nav-hint{font-size:9px}.layout{grid-template-columns:1fr}.settings{border-right:0;border-bottom:1px solid var(--border)}.screen-area{padding:15px}#game{height:clamp(300px,58vh,520px)}}
     @media(max-width:420px){.brand{gap:8px}.brand-mark{width:36px;height:36px}.tagline{max-width:170px;font-size:10px}.topbar-links{max-width:38%}.topbar a{font-size:9px}}
   </style>
 </head>
@@ -62,7 +60,7 @@
   <main class="computer">
     <header class="topbar">
       <div class="brand"><div class="brand-mark" aria-hidden="true">R</div><div><h1>RetroEmu</h1><p class="tagline">A little corner for the games we grew up with.</p></div></div>
-      <nav class="topbar-links" aria-label="More RetroEmu pages"><a href="./games.html">Game library</a><a href="./emulator-library.html">About the emulators</a></nav>
+      <div><nav id="site-navigation" class="topbar-links" aria-label="More RetroEmu pages"><a href="./games.html">Game library</a><a href="./emulator-library.html">About the emulators</a></nav><p class="nav-hint">Use ← → or ↑ ↓ to choose · Enter to open</p></div>
     </header>
     <div class="layout">
       <aside class="settings">
@@ -78,6 +76,23 @@
       <section class="screen-area" aria-label="Emulator screen"><p class="screen-label">YOUR SCREEN</p><div class="monitor"><div id="game"></div></div></section>
     </div>
   </main>
+  <script>
+    (()=>{
+      const nav=document.querySelector('#site-navigation');
+      const navItems=()=>[...nav.querySelectorAll('a[href]')];
+      document.addEventListener('keydown',event=>{
+        const key=event.key;
+        if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(key))return;
+        if(event.target.closest('input,select,textarea,button,canvas,iframe,[contenteditable="true"]'))return;
+        const items=navItems();if(!items.length)return;
+        const current=items.indexOf(document.activeElement);
+        if(current<0){if(document.activeElement!==document.body&& !nav.contains(document.activeElement))return;event.preventDefault();items[0].focus();return;}
+        event.preventDefault();event.stopPropagation();
+        const direction=(key==='ArrowLeft'||key==='ArrowUp')?-1:1;
+        items[(current+direction+items.length)%items.length].focus();
+      });
+    })();
+  </script>
   <script>
     (()=>{
       const DATA_PATH='https://cdn.emulatorjs.org/stable/data/';
