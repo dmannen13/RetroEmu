@@ -136,5 +136,11 @@
     "console": "n64",
     "description": "Nintendo 64 game.",
     "rom": "./rom/Super Smash Bros.n64"
+  },
+  {
+    "title": "The Legend of Zelda: Ocarina of Time (Nintendo 64)",
+    "console": "n64",
+    "description": "Nintendo 64 game.",
+    "rom": "./rom/Legend of Zelda, The - Ocarina of Time.n64"
   }
 ]
