@@ -84,9 +84,57 @@
     "rom": "./rom/Kirbys Adventure.nes"
   },
   {
-    "title": "The Legend of Zelda: Ocarina of Time (Nintendo 64)",
+    "title": "Daffy Duck Starring as Duck Dodgers (Nintendo 64)",
     "console": "n64",
     "description": "Nintendo 64 game.",
-    "rom": "./rom/Legend of Zelda, The - Ocarina of Time.n64"
+    "rom": "./rom/Daffy Duck Starring as Duck Dodgers.n64"
+  },
+  {
+    "title": "Excitebike 64 (Nintendo 64)",
+    "console": "n64",
+    "description": "Nintendo 64 game.",
+    "rom": "./rom/Excitebike 64.n64"
+  },
+  {
+    "title": "Mario Kart 64 (Nintendo 64)",
+    "console": "n64",
+    "description": "Nintendo 64 game.",
+    "rom": "./rom/Mario Kart 64.n64"
+  },
+  {
+    "title": "Mortal Kombat Trilogy (Nintendo 64)",
+    "console": "n64",
+    "description": "Nintendo 64 game.",
+    "rom": "./rom/Mortal Kombat Trilogy.n64"
+  },
+  {
+    "title": "Paper Mario (Nintendo 64)",
+    "console": "n64",
+    "description": "Nintendo 64 game.",
+    "rom": "./rom/Paper Mario.n64"
+  },
+  {
+    "title": "Rayman 2: The Great Escape (Nintendo 64)",
+    "console": "n64",
+    "description": "Nintendo 64 game.",
+    "rom": "./rom/Rayman 2 - The Great Escape.n64"
+  },
+  {
+    "title": "Star Fox 64 (Nintendo 64)",
+    "console": "n64",
+    "description": "Nintendo 64 game.",
+    "rom": "./rom/Star Fox 64.n64"
+  },
+  {
+    "title": "Super Mario 64 (Nintendo 64)",
+    "console": "n64",
+    "description": "Nintendo 64 game.",
+    "rom": "./rom/Super Mario 64.n64"
+  },
+  {
+    "title": "Super Smash Bros. (Nintendo 64)",
+    "console": "n64",
+    "description": "Nintendo 64 game.",
+    "rom": "./rom/Super Smash Bros.n64"
   }
 ]
