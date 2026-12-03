@@ -58,5 +58,11 @@
     "console": "nes",
     "description": "NES game.",
     "rom": "./rom/legend of zelda.nes"
+  },
+  {
+    "title": "DuckTales (NES)",
+    "console": "nes",
+    "description": "NES game.",
+    "rom": "./rom/DuckTales.nes"
   }
 ]
