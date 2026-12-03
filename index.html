@@ -3,45 +3,46 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#c0c7c0">
+  <meta name="theme-color" content="#008080">
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">
   <link rel="stylesheet" href="./glitch.css">
   <title>RetroEmu — Your old-school game room</title>
   <style>
-    :root{--desktop:#008080;--silver:#c0c0c0;--light:#ffffff;--mid:#808080;--dark:#000000;--blue:#000080;--screen:#071109;--green:#66ff66}
+    :root{--desktop:#008080;--silver:#c0c0c0;--light:#fff;--dark:#000;--blue:#000080;--screen:#071109;--green:#66ff66}
     *{box-sizing:border-box}
     body{min-height:100vh;margin:0;padding:24px;color:#000;background:var(--desktop);font:13px/1.4 "MS Sans Serif",Tahoma,"Courier New",monospace}
     button,input,select{font:inherit}
     .computer{width:min(1120px,calc(100% - 32px));margin:0 auto;border:2px solid;border-color:var(--light) var(--dark) var(--dark) var(--light);background:var(--silver);box-shadow:8px 8px 0 #0003}
-    .topbar{display:flex;align-items:center;justify-content:space-between;gap:20px;margin:3px;padding:7px 8px;border:1px solid;border-color:var(--dark) var(--light) var(--light) var(--dark);background:linear-gradient(90deg,var(--blue),#1084d0);color:#fff}
+    .topbar{display:flex;align-items:center;justify-content:space-between;gap:20px;margin:3px;padding:7px 8px;border:1px solid;border-color:var(--dark) var(--light) var(--light) var(--dark);background:var(--blue);color:#fff}
     .brand{display:flex;align-items:center;gap:10px}
     .brand-mark{display:grid;width:38px;height:38px;place-items:center;border:2px solid;border-color:var(--light) var(--dark) var(--dark) var(--light);background:#e0e0e0;color:#000;font:700 24px/1 Georgia,serif}
-    h1{margin:0;font:bold 25px/1 "Chicago","MS Sans Serif",sans-serif;letter-spacing:1px;text-shadow:1px 1px #000}
-    .tagline{margin:3px 0 0;font-size:11px}
+    h1{margin:0;color:#fff;font:bold 25px/1 "Chicago","MS Sans Serif",sans-serif;letter-spacing:1px;text-shadow:1px 1px #000}
+    .tagline{margin:3px 0 0;color:#fff;font-size:11px}
     .topbar-links{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:5px}
     .topbar a{display:inline-flex;align-items:center;min-height:30px;padding:5px 9px;border:2px solid;border-color:var(--light) var(--dark) var(--dark) var(--light);color:#000;background:var(--silver);font-size:11px;text-decoration:none}
-    .topbar a:active{border-color:var(--dark) var(--light) var(--light) var(--dark);padding:7px 7px 3px 11px}
-    .topbar a:focus-visible{outline:1px dotted #fff;outline-offset:-5px}
-    .nav-hint{margin:5px 0 0;font-size:9px;text-align:right}
+    .topbar a:active{border-color:var(--dark) var(--light) var(--light) var(--dark)}
+    .topbar a:focus-visible{outline:2px solid #fff;outline-offset:2px}
+    .nav-hint{margin:5px 0 0;color:#fff;font-size:9px;text-align:right}
     .layout{display:grid;grid-template-columns:280px minmax(0,1fr)}
-    .settings{margin:3px;padding:18px;border:1px solid;border-color:var(--dark) var(--light) var(--light) var(--dark);background:var(--silver)}
-    h2{margin:0 0 7px;font-size:17px}
+    .settings{margin:3px;padding:18px;border:1px solid;border-color:var(--dark) var(--light) var(--light) var(--dark);background:var(--silver);color:#000}
+    h2{margin:0 0 7px;color:#000;font-size:17px}
     .intro{margin:0 0 16px;color:#202020;font-size:12px}
-    label{display:block;margin:14px 0 6px;font-size:12px;font-weight:700}
+    label{display:block;margin:14px 0 6px;color:#000;font-size:12px;font-weight:700}
     select,input[type=file]{width:100%;min-height:38px;padding:7px;border:2px solid;border-color:var(--dark) var(--light) var(--light) var(--dark);border-radius:0;color:#000;background:#fff;font-size:12px}
-    select:focus-visible,input:focus-visible{outline:1px dotted #000;outline-offset:-4px}
+    select:focus-visible,input:focus-visible{outline:2px solid #000;outline-offset:2px}
     input[type=file]::file-selector-button{margin-right:8px;padding:5px 8px;border:2px solid;border-color:var(--light) var(--dark) var(--dark) var(--light);color:#000;background:var(--silver);cursor:pointer}
     select:disabled,input:disabled{cursor:not-allowed;opacity:.6}
     .help-text{margin:6px 0 0;color:#333;font-size:11px}
     #status{min-height:58px;margin:18px 0 0;padding:9px;border:2px solid;border-color:var(--dark) var(--light) var(--light) var(--dark);color:#000;background:#fff;font-size:12px;overflow-wrap:anywhere}
-    .screen-area{min-width:0;padding:18px}
+    .screen-area{min-width:0;padding:18px;color:#000}
     .screen-label{margin:0 0 7px;color:#222;font-size:11px;font-weight:700}
     .monitor{position:relative;padding:12px;border:2px solid;border-color:var(--dark) var(--light) var(--light) var(--dark);background:#a0a0a0;box-shadow:inset 2px 2px #606060}
     #game{position:relative;width:100%;height:clamp(360px,65vh,640px);overflow:hidden;border:3px solid;border-color:#444 var(--light) var(--light) #444;border-radius:0;background:var(--screen);contain:layout paint size}
     #game iframe,#game canvas{max-width:100%;max-height:100%}
-    #game:empty::before{content:"C:\\RETROEMU> READY_";display:grid;height:100%;padding:20px;align-content:start;color:var(--green);font:20px/1.5 "Courier New",monospace;text-shadow:1px 1px #164d16}
+    #game:empty::before{content:"C:\\RETROEMU> READY_";display:grid;height:100%;padding:20px;align-content:start;color:var(--green);font:20px/1.5 "Courier New",monospace}
     .disk-insert{position:absolute;z-index:20;inset:12px;display:grid;place-items:center;overflow:hidden;border:2px solid;border-color:var(--light) var(--dark) var(--dark) var(--light);background:rgba(192,192,192,.97);pointer-events:none;transition:opacity .45s ease}
-    .disk-insert.is-done{opacity:0}.disk-scene{display:grid;justify-items:center;width:min(260px,85%);transition:opacity .25s ease}
+    .disk-insert.is-done{opacity:0}
+    .disk-scene{display:grid;justify-items:center;width:min(260px,85%);transition:opacity .25s ease}
     .drive{position:relative;width:100%;height:76px;border:3px solid;border-color:var(--light) var(--dark) var(--dark) var(--light);background:var(--silver)}
     .drive:before{content:"";position:absolute;top:24px;left:18px;right:18px;height:10px;border:2px solid;border-color:var(--dark) var(--light) var(--light) var(--dark);background:#080808}
     .drive:after{content:"A:";position:absolute;right:8px;bottom:4px;color:#000;font-size:9px;font-weight:700}
@@ -49,19 +50,21 @@
     .disk:before{content:"";position:absolute;top:0;left:19px;width:44px;height:24px;border:2px solid #333;border-top:0;background:#ddd}
     .disk:after{content:"GAME DISK";position:absolute;right:7px;bottom:9px;left:7px;padding:3px;border:1px solid #333;color:#000;background:#fff;font-size:9px;font-weight:700;text-align:center}
     .boot-message{position:absolute;inset:0;display:grid;padding:18px;place-items:center;color:var(--green);background:var(--screen);opacity:0;visibility:hidden;text-align:center;transition:opacity .25s ease}
-    .boot-message.is-visible{opacity:1;visibility:visible}.boot-card{width:min(400px,100%);padding:22px 14px;border:2px solid;border-color:var(--light) var(--dark) var(--dark) var(--light);background:#101010}
-    .boot-card strong{display:block;margin-bottom:8px;color:#fff;font-size:clamp(20px,4vw,32px)}.boot-card span{font-size:12px}
+    .boot-message.is-visible{opacity:1;visibility:visible}
+    .boot-card{width:min(400px,100%);padding:22px 14px;border:2px solid;border-color:var(--light) var(--dark) var(--dark) var(--light);background:#101010}
+    .boot-card strong{display:block;margin-bottom:8px;color:#fff;font-size:clamp(20px,4vw,32px)}
+    .boot-card span{font-size:12px;color:#66ff66}
     @keyframes insert-disk{0%{transform:translateY(0) rotate(-7deg)}48%{transform:translateY(167px) rotate(0)}70%{transform:translateY(167px)}100%{transform:translateY(225px) scale(.9);opacity:0}}
     @media(prefers-reduced-motion:reduce){.disk{animation-duration:.01ms}.disk-insert,.disk-scene,.boot-message{transition-duration:.01ms}}
     @media(max-width:760px){body{padding:12px}.computer{width:100%}.topbar{align-items:flex-start;padding:10px}.topbar-links{max-width:44%;gap:4px}.topbar a{padding:5px 7px;font-size:10px}.layout{grid-template-columns:1fr}.settings{border-right:0;border-bottom:2px solid}.screen-area{padding:12px}#game{height:clamp(300px,58vh,520px)}}
-    @media(max-width:420px){.brand{gap:7px}.brand-mark{width:34px;height:34px}.tagline{max-width:170px;font-size:9px}.topbar-links{max-width:38%}.topbar a{font-size:9px}}
+    @media(max-width:420px){.brand{gap:7px}.brand-mark{width:34px;height:34px}.tagline{max-width:170px;font-size:9px}.topbar-links{max-width:38%}}
   </style>
 </head>
 <body>
   <main class="computer">
     <header class="topbar">
-      <div class="brand"><div class="brand-mark" aria-hidden="true">R</div><div><h1>RetroEmu</h1><p class="tagline">A little corner for the games we grew up with and will allways love.</p></div></div>
-      <div><nav id="site-navigation" class="topbar-links" aria-label="More RetroEmu pages"><a href="./games.html">Game library</a><a href="./emulator-library.html">About the emulators</a></nav><p class="nav-hint">Use ← → or ↑ ↓ to choose · Enter to open</p></div>
+      <div class="brand"><div class="brand-mark" aria-hidden="true">R</div><div><h1>RetroEmu</h1><p class="tagline">A little corner for the games we grew up with and always love.</p></div></div>
+      <div><nav id="site-navigation" class="topbar-links" aria-label="More RetroEmu pages"><a href="./games.html">Game library</a><a href="./emulator-library.html">About the emulators</a></nav><p class="nav-hint">Use arrow keys to move · Enter to open</p></div>
     </header>
     <div class="layout">
       <aside class="settings">
@@ -79,18 +82,15 @@
   </main>
   <script>
     (()=>{
-      const nav=document.querySelector('#site-navigation');
-      const navItems=()=>[...nav.querySelectorAll('a[href]')];
+      const focusable=()=>[...document.querySelectorAll('a[href],button:not(:disabled),select:not(:disabled),input:not(:disabled)')].filter(el=>!el.hidden&&el.getClientRects().length);
       document.addEventListener('keydown',event=>{
-        const key=event.key;
-        if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(key))return;
-        if(event.target.closest('input,select,textarea,button,canvas,iframe,[contenteditable="true"]'))return;
-        const items=navItems();if(!items.length)return;
-        const current=items.indexOf(document.activeElement);
-        if(current<0){if(document.activeElement!==document.body&&!nav.contains(document.activeElement))return;event.preventDefault();items[0].focus();return}
-        event.preventDefault();event.stopPropagation();
-        const direction=(key==='ArrowLeft'||key==='ArrowUp')?-1:1;
-        items[(current+direction+items.length)%items.length].focus();
+        if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(event.key))return;
+        if(event.target.closest('canvas,iframe,[contenteditable="true"]'))return;
+        if(event.target instanceof HTMLSelectElement&&(event.key==='ArrowUp'||event.key==='ArrowDown'))return;
+        if(event.target instanceof HTMLInputElement&&event.target.type==='file')return;
+        const items=focusable();if(!items.length)return;
+        const current=items.indexOf(document.activeElement);const step=(event.key==='ArrowLeft'||event.key==='ArrowUp')?-1:1;
+        event.preventDefault();items[(current<0?(step>0?0:items.length-1):(current+step+items.length)%items.length].focus();
       });
     })();
   </script>
