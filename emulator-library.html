@@ -3,83 +3,152 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#020805">
-  <title>RetroEmu — Emulator Game Library</title>
+  <meta name="theme-color" content="#101710">
+  <title>RetroEmu — The game shelf</title>
   <style>
-    :root{color-scheme:dark;--bg:#020805;--green:#39ff78;--soft:#a4ffbc;--text:#d9ffe3;--line:rgba(57,255,120,.58)}
-    *{box-sizing:border-box}
-    body{margin:0;min-height:100vh;color:var(--text);background:radial-gradient(ellipse at 50% 0%,#0b2914 0%,var(--bg) 60%);font-family:"Courier New",monospace}
-    .wrap{width:min(1080px,calc(100% - 32px));margin:24px auto;border:1px solid var(--line);background:rgba(3,18,8,.96);box-shadow:0 0 34px rgba(57,255,120,.12)}
-    header{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:20px 24px;border-bottom:1px solid var(--line);background:linear-gradient(90deg,rgba(8,41,18,.98),rgba(2,13,6,.96))}
-    h1{margin:0;color:var(--green);font-family:Impact,Haettenschweiler,"Arial Black",sans-serif;font-size:clamp(23px,5vw,40px);letter-spacing:.08em;text-transform:uppercase}
-    a{color:var(--soft)}
-    .back{border:1px solid var(--line);padding:9px 12px;text-decoration:none;white-space:nowrap}
-    main{padding:24px}
-    .intro,.notice{color:var(--soft);line-height:1.6}
-    .notice{padding:12px;border:1px solid var(--line);background:#041009;font-size:12px}
-    .library{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:20px 0}
-    .card{padding:16px;border:1px solid var(--line);background:#041009}
-    .card h2{margin:0 0 8px;color:var(--green);font-size:18px}
-    .card p{min-height:36px;color:var(--soft);font-size:12px;line-height:1.5}
-    button{border:1px solid var(--green);padding:10px 12px;color:var(--green);background:#082313;font:700 12px "Courier New",monospace;cursor:pointer}
-    button:hover,button:focus-visible{color:var(--bg);background:var(--green);outline:2px solid var(--soft);outline-offset:2px}
-    button:disabled{opacity:.55;cursor:not-allowed}
-    .player{margin-top:22px;padding:14px;border:1px solid var(--line);background:#010502}
-    #status{min-height:24px;color:var(--soft);font-size:12px;line-height:1.5}
-    #game{width:100%;height:min(68vh,640px);min-height:320px;overflow:hidden;border:1px solid rgba(57,255,120,.35);background:#010502}
-    #game iframe,#game canvas{max-width:100%;max-height:100%}
-    .empty{padding:16px;border:1px dashed var(--line);color:var(--soft);font-size:13px;line-height:1.6}
-    code{color:var(--green)}
-    @media(max-width:600px){.wrap{width:calc(100% - 18px);margin:9px auto}header,main{padding:15px}}
+    :root { color-scheme:dark; --case:#1b211a; --panel:#20271e; --screen:#071109; --green:#9ee493; --bright:#c5ffb8; --muted:#9ba995; --line:#53614e; }
+    * { box-sizing:border-box; }
+    body { min-height:100vh; margin:0; padding:1px 0 30px; color:var(--bright); background:#101710; font:15px/1.55 "Courier New",monospace; }
+    button { font:inherit; }
+    .computer { width:min(1120px,calc(100% - 32px)); margin:30px auto; overflow:hidden; border:1px solid #68745f; border-radius:12px; background:var(--case); box-shadow:0 18px 60px #0009; }
+    header { display:flex; align-items:center; justify-content:space-between; gap:18px; padding:18px 24px; border-bottom:1px solid var(--line); background:linear-gradient(#30392d,#252d23); }
+    .brand { display:flex; align-items:center; gap:13px; }
+    .mark { display:grid; width:44px; height:44px; place-items:center; border:1px solid #87977d; border-radius:8px; background:#141b13; font-size:23px; font-weight:bold; }
+    h1 { margin:0; color:var(--bright); font:clamp(24px,4vw,36px)/1 Impact,Haettenschweiler,"Arial Black",sans-serif; letter-spacing:1px; }
+    .tagline { margin:5px 0 0; color:var(--muted); font-size:12px; }
+    nav { display:flex; flex-wrap:wrap; gap:8px; }
+    nav a { padding:7px 10px; border:1px solid var(--line); border-radius:5px; color:var(--bright); background:#171e16; font-size:11px; text-decoration:none; }
+    nav a:hover,nav a:focus-visible,button:hover,button:focus-visible { outline:2px solid var(--green); outline-offset:2px; }
+    main { padding:24px; }
+    .intro { max-width:800px; margin:0 0 13px; color:var(--muted); }
+    .note { margin:0 0 20px; padding:12px 14px; border-left:3px solid var(--green); border-radius:3px; color:var(--muted); background:#20271e; font-size:12px; }
+    .note strong { color:var(--bright); }
+    .library { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:12px; }
+    .card { padding:16px; border:1px solid var(--line); border-radius:6px; background:var(--panel); }
+    .card h2 { margin:0 0 6px; font-size:17px; }
+    .card p { min-height:42px; margin:0 0 13px; color:var(--muted); font-size:12px; }
+    button { padding:9px 12px; border:1px solid #718268; border-radius:4px; color:var(--bright); background:#313a2e; cursor:pointer; }
+    button:hover,button:focus-visible { background:#3c4a36; }
+    button:disabled { cursor:wait; opacity:.65; }
+    .empty { grid-column:1/-1; padding:15px; border:1px dashed var(--line); border-radius:5px; color:var(--muted); }
+    .player { margin-top:20px; padding:14px; border:1px solid var(--line); border-radius:7px; background:#141b13; }
+    .player h2 { margin:0 0 7px; font-size:15px; }
+    #status { min-height:24px; margin:0 0 10px; color:var(--green); font-size:12px; }
+    #game { width:100%; height:clamp(320px,65vh,640px); overflow:hidden; border:1px solid #344631; border-radius:5px; background:var(--screen); contain:layout paint size; }
+    #game iframe,#game canvas { max-width:100%; max-height:100%; }
+    @media(max-width:620px){.computer{width:calc(100% - 18px);margin:10px auto}header,main{padding:15px}.tagline{max-width:230px}}
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <header><h1>Emulator Game Library</h1><a class="back" href="./games.html">← Mini-Games</a></header>
+  <div class="computer">
+    <header>
+      <div class="brand"><div class="mark" aria-hidden="true">R</div><div><h1>The game shelf</h1><p class="tagline">A little collection of games, ready when you are.</p></div></div>
+      <nav aria-label="Site navigation"><a href="./index.html">Main computer</a><a href="./games.html">Quick mini-games</a></nav>
+    </header>
     <main>
-      <p class="intro">Play games that the site owner has added to the catalog. Games load in your browser using EmulatorJS.</p>
-      <p class="notice">Only catalog games the owner has permission to distribute. ROM files are not included with the emulator. Games hosted on another website must allow browser access (CORS) or loading may fail. PlayStation games need a BIOS supplied by the player and are not listed here.</p>
-      <section id="library" class="library" aria-label="Available emulator games"><p class="empty">Loading the game catalog…</p></section>
+      <p class="intro">These are games that have been added to this site's collection. Choose one to load it right here—no need to leave the page.</p>
+      <p class="note"><strong>A quick note:</strong> The game files are supplied by the site owner, not by the emulator. Only games you have permission to use should be added to the collection.</p>
+      <section id="library" class="library" aria-label="Available games"><p class="empty">Just checking the shelf…</p></section>
       <section class="player" aria-label="Emulator player">
-        <p id="status" role="status" aria-live="polite">Select a game above to begin.</p>
+        <h2 id="current-game">Your screen is ready</h2>
+        <p id="status" role="status" aria-live="polite">Pick a game from the shelf and it will appear here.</p>
         <div id="game"></div>
       </section>
     </main>
   </div>
   <script>
-    (()=>{
-      const DATA_PATH='https://cdn.emulatorjs.org/stable/data/';
-      const library=document.querySelector('#library');
-      const status=document.querySelector('#status');
-      let loading=false;
-      function safeText(value,fallback){return typeof value==='string'&&value.trim()?value.trim():fallback}
-      function startGame(game,button){
-        if(loading)return;
-        let romUrl;
-        try{romUrl=new URL(game.rom,window.location.href)}catch{status.textContent='This catalog entry has an invalid game URL.';return}
-        if(!['https:','http:'].includes(romUrl.protocol)){status.textContent='Game URLs must use HTTP or HTTPS.';return}
-        loading=true;button.disabled=true;
-        const root=document.querySelector('#game');root.replaceChildren();
-        status.textContent=`Loading ${game.title}…`;
-        window.EJS_player='#game';window.EJS_core=game.console;window.EJS_gameName=game.title;window.EJS_gameUrl=romUrl.href;window.EJS_pathtodata=DATA_PATH;
-        window.EJS_threads=window.crossOriginIsolated===true&&typeof SharedArrayBuffer!=='undefined';
-        const loader=document.createElement('script');loader.src=DATA_PATH+'loader.js';
-        loader.onerror=()=>{status.textContent='EmulatorJS could not load. Check the connection and reload the page.';loading=false;button.disabled=false};
-        loader.onload=()=>{status.textContent=`Starting ${game.title}…`};document.body.appendChild(loader);
+    (() => {
+      const DATA_PATH = 'https://cdn.emulatorjs.org/stable/data/';
+      const library = document.querySelector('#library');
+      const status = document.querySelector('#status');
+      const currentGame = document.querySelector('#current-game');
+      const gameScreen = document.querySelector('#game');
+      const allowedCores = new Set(['nes','snes','gba','nds','gb','n64','psx']);
+      let loading = false;
+      let loaderAdded = false;
+
+      function showMessage(message) {
+        const item = document.createElement('p');
+        item.className = 'empty';
+        item.textContent = message;
+        library.replaceChildren(item);
       }
-      function render(games){
+
+      function play(game, button) {
+        if (loading || loaderAdded) return;
+        if (!game || !allowedCores.has(game.console) || typeof game.rom !== 'string') {
+          status.textContent = 'This entry is missing a game file or console setting.';
+          return;
+        }
+
+        let romUrl;
+        try { romUrl = new URL(game.rom, window.location.href); }
+        catch { status.textContent = 'Sorry, this game has an invalid file location.'; return; }
+        if (!['http:','https:'].includes(romUrl.protocol)) {
+          status.textContent = 'This game file needs a web address to load.';
+          return;
+        }
+
+        loading = true;
+        button.disabled = true;
+        currentGame.textContent = game.title;
+        status.textContent = `Getting ${game.title} ready…`;
+        gameScreen.replaceChildren();
+        window.EJS_player = '#game';
+        window.EJS_core = game.console;
+        window.EJS_gameName = game.title;
+        window.EJS_gameUrl = romUrl.href;
+        window.EJS_pathtodata = DATA_PATH;
+        window.EJS_threads = window.crossOriginIsolated === true && typeof SharedArrayBuffer !== 'undefined';
+
+        const loader = document.createElement('script');
+        loader.src = DATA_PATH + 'loader.js';
+        loader.onerror = () => {
+          status.textContent = 'The emulator could not connect. Check your internet connection and try again.';
+          loading = false;
+          button.disabled = false;
+          loader.remove();
+          loaderAdded = false;
+        };
+        loader.onload = () => {
+          loading = false;
+          loaderAdded = true;
+          status.textContent = `Starting ${game.title}… Hope you have fun!`;
+        };
+        document.body.appendChild(loader);
+      }
+
+      function render(games) {
+        if (!Array.isArray(games) || games.length === 0) {
+          showMessage('Nothing on the shelf just yet. Add a game you have permission to use to emulator-games.json and it will show up here.');
+          return;
+        }
+        const valid = games.filter(game => game && typeof game === 'object' && typeof game.title === 'string' && typeof game.rom === 'string' && allowedCores.has(game.console));
+        if (!valid.length) {
+          showMessage('The shelf is empty for now. Check the game list in emulator-games.json.');
+          return;
+        }
         library.replaceChildren();
-        const valid=Array.isArray(games)?games.filter(game=>game&&typeof game==='object'&&typeof game.rom==='string'&&typeof game.console==='string'&&/^(nes|snes|gba|nds|gb|n64)$/.test(game.console)):[];
-        if(!valid.length){const empty=document.createElement('p');empty.className='empty';empty.textContent='No games are listed yet. The site owner can add permitted games in emulator-games.json.';library.append(empty);return}
-        valid.forEach(game=>{
-          const card=document.createElement('article');card.className='card';
-          const heading=document.createElement('h2');heading.textContent=safeText(game.title,'Untitled game');
-          const description=document.createElement('p');description.textContent=safeText(game.description,`${game.console.toUpperCase()} game`);
-          const button=document.createElement('button');button.type='button';button.textContent='PLAY GAME';button.addEventListener('click',()=>startGame({...game,title:heading.textContent},button));
-          card.append(heading,description,button);library.append(card);
+        valid.forEach(game => {
+          const card = document.createElement('article');
+          card.className = 'card';
+          const heading = document.createElement('h2');
+          heading.textContent = game.title;
+          const description = document.createElement('p');
+          description.textContent = typeof game.description === 'string' && game.description.trim() ? game.description : `${game.console.toUpperCase()} game`;
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.textContent = 'Load this game';
+          button.addEventListener('click', () => play(game, button));
+          card.append(heading, description, button);
+          library.append(card);
         });
       }
-      fetch('./emulator-games.json',{cache:'no-store'}).then(response=>{if(!response.ok)throw new Error('catalog unavailable');return response.json()}).then(render).catch(()=>{library.replaceChildren();const error=document.createElement('p');error.className='empty';error.textContent='Could not load emulator-games.json. Check that the catalog file exists and contains valid JSON.';library.append(error)});
+
+      fetch('./emulator-games.json', {cache:'no-store'})
+        .then(response => { if (!response.ok) throw new Error('Could not fetch the game list'); return response.json(); })
+        .then(render)
+        .catch(() => showMessage('We couldn’t read the game shelf just now. Refresh the page in a moment, or check that emulator-games.json is available.'));
     })();
   </script>
 </body>

@@ -3,51 +3,60 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#020805">
-  <title>RetroEmu — Game Library</title>
+  <meta name="theme-color" content="#101710">
+  <title>RetroEmu — Little games, big nostalgia</title>
   <style>
-    :root { color-scheme: dark; --bg: #020805; --panel: rgba(3,18,8,.96); --green: #39ff78; --soft: #a4ffbc; --text: #d9ffe3; --line: rgba(57,255,120,.58); }
-    * { box-sizing: border-box; }
-    body { margin: 0; min-height: 100vh; color: var(--text); background: radial-gradient(ellipse at 50% 0%,#0b2914 0%,var(--bg) 60%); font-family: "Courier New",monospace; }
-    body::before { content:""; position:fixed; inset:0; z-index:5; pointer-events:none; background:repeating-linear-gradient(0deg,transparent 0 3px,rgba(98,255,140,.035) 3px 4px); }
-    .wrap { width:min(1080px,calc(100% - 32px)); margin:24px auto; border:1px solid var(--line); background:var(--panel); box-shadow:0 0 34px rgba(57,255,120,.12); }
-    header { display:flex; align-items:center; justify-content:space-between; gap:16px; padding:20px 24px; border-bottom:1px solid var(--line); background:linear-gradient(90deg,rgba(8,41,18,.98),rgba(2,13,6,.96)); }
-    h1 { margin:0; color:var(--green); font-family:Impact,Haettenschweiler,"Arial Black",sans-serif; font-size:clamp(25px,5vw,42px); letter-spacing:.08em; text-transform:uppercase; text-shadow:0 0 14px rgba(57,255,120,.6); }
-    a { color:var(--soft); }
-    .back { border:1px solid var(--line); padding:9px 12px; text-decoration:none; white-space:nowrap; }
+    :root { color-scheme: dark; --case:#1b211a; --panel:#20271e; --screen:#071109; --green:#9ee493; --bright:#c5ffb8; --muted:#9ba995; --line:#53614e; }
+    * { box-sizing:border-box; }
+    body { min-height:100vh; margin:0; padding:1px 0 30px; color:var(--bright); background:#101710; font:15px/1.55 "Courier New",monospace; }
+    button { font:inherit; }
+    .computer { width:min(1120px,calc(100% - 32px)); margin:30px auto; overflow:hidden; border:1px solid #68745f; border-radius:12px; background:var(--case); box-shadow:0 18px 60px #0009; }
+    header { display:flex; align-items:center; justify-content:space-between; gap:18px; padding:18px 24px; border-bottom:1px solid var(--line); background:linear-gradient(#30392d,#252d23); }
+    .brand { display:flex; align-items:center; gap:13px; }
+    .mark { display:grid; width:44px; height:44px; place-items:center; border:1px solid #87977d; border-radius:8px; background:#141b13; font-size:23px; font-weight:bold; }
+    h1 { margin:0; color:var(--bright); font:clamp(24px,4vw,36px)/1 Impact,Haettenschweiler,"Arial Black",sans-serif; letter-spacing:1px; }
+    .tagline { margin:5px 0 0; color:var(--muted); font-size:12px; }
+    nav { display:flex; flex-wrap:wrap; gap:8px; }
+    nav a { padding:7px 10px; border:1px solid var(--line); border-radius:5px; color:var(--bright); background:#171e16; font-size:11px; text-decoration:none; }
+    nav a:hover,nav a:focus-visible,button:hover,button:focus-visible { outline:2px solid var(--green); outline-offset:2px; }
     main { padding:24px; }
-    .intro { margin:0 0 20px; color:var(--soft); line-height:1.6; }
-    .library { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:14px; }
-    .game-card { border:1px solid var(--line); padding:16px; background:#041009; }
-    .game-card h2 { margin:0 0 8px; color:var(--green); font-size:18px; }
-    .game-card p { min-height:44px; margin:0 0 14px; color:var(--soft); font-size:12px; line-height:1.5; }
-    button { border:1px solid var(--green); padding:10px 12px; color:var(--green); background:#082313; font:700 12px "Courier New",monospace; cursor:pointer; }
-    button:hover,button:focus-visible { color:var(--bg); background:var(--green); outline:2px solid var(--soft); outline-offset:2px; }
-    .play-area { margin-top:22px; border:1px solid var(--line); padding:14px; background:#010502; }
-    .play-head { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:10px; }
-    #game-title { margin:0; color:var(--green); font-size:15px; }
-    #game-status { margin:0; color:var(--soft); font-size:12px; }
-    canvas { display:block; width:100%; max-width:640px; height:auto; aspect-ratio:4/3; margin:auto; border:1px solid rgba(57,255,120,.35); background:#020805; image-rendering:pixelated; }
-    .help { margin:12px auto 0; max-width:640px; color:var(--soft); font-size:12px; line-height:1.5; }
-    .touch { display:none; justify-content:center; gap:8px; margin:12px auto 0; }
-    @media (pointer:coarse) { .touch { display:flex; } }
-    @media (max-width:600px) { .wrap { width:calc(100% - 18px); margin:9px auto; } header,main { padding:15px; } .play-head { align-items:flex-start; flex-direction:column; } }
+    .welcome { margin:0 0 19px; color:var(--muted); }
+    .welcome strong { color:var(--bright); }
+    .game-list { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:12px; }
+    .card { padding:16px; border:1px solid var(--line); border-radius:6px; background:var(--panel); }
+    .card h2 { margin:0 0 6px; font-size:17px; }
+    .card p { min-height:48px; margin:0 0 13px; color:var(--muted); font-size:12px; }
+    button { padding:9px 12px; border:1px solid #718268; border-radius:4px; color:var(--bright); background:#313a2e; cursor:pointer; }
+    button:hover,button:focus-visible { background:#3c4a36; }
+    .play-area { margin-top:20px; padding:14px; border:1px solid var(--line); border-radius:7px; background:#141b13; }
+    .play-head { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:10px; }
+    #game-title { margin:0; font-size:15px; }
+    #game-status { margin:0; color:var(--green); font-size:12px; }
+    canvas { display:block; width:100%; max-width:640px; height:auto; aspect-ratio:4/3; margin:auto; border:1px solid #53614e; border-radius:4px; background:var(--screen); image-rendering:pixelated; }
+    .help { max-width:640px; margin:10px auto 0; color:var(--muted); font-size:12px; }
+    .touch { display:none; justify-content:center; flex-wrap:wrap; gap:8px; margin:12px auto 0; }
+    .touch button { min-width:48px; }
+    @media(pointer:coarse){.touch{display:flex}}
+    @media(max-width:620px){.computer{width:calc(100% - 18px);margin:10px auto}header,main{padding:15px}.play-head{align-items:flex-start;flex-direction:column}.tagline{max-width:230px}}
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <header><h1>Game Library</h1><a class="back" href="./index.html">← RetroEmu</a></header>
+  <div class="computer">
+    <header>
+      <div class="brand"><div class="mark" aria-hidden="true">R</div><div><h1>Little games, big nostalgia</h1><p class="tagline">A few tiny arcade breaks, made for this little corner of the internet.</p></div></div>
+      <nav aria-label="Site navigation"><a href="./index.html">Main computer</a><a href="./emulator-library.html">Game collection</a></nav>
+    </header>
     <main>
-      <p class="intro">Pick a built-in game and play instantly—no ROM files or downloads needed. These are original browser mini-games made for this site.</p>
-      <section class="library" aria-label="Available games">
-        <article class="game-card"><h2>Matrix Snake</h2><p>Collect data packets and avoid your own trail.</p><button type="button" data-game="snake">PLAY SNAKE</button></article>
-        <article class="game-card"><h2>Neon Pong</h2><p>Take on the computer in a quick arcade match.</p><button type="button" data-game="pong">PLAY PONG</button></article>
-        <article class="game-card"><h2>Pixel Dodge</h2><p>Move through the falling blocks and survive as long as you can.</p><button type="button" data-game="dodge">PLAY DODGE</button></article>
+      <p class="welcome"><strong>Fancy a quick game?</strong> Pick one below. No downloads or game files needed—just the classics we all know, with a small RetroEmu twist.</p>
+      <section class="game-list" aria-label="Mini-games">
+        <article class="card"><h2>Snake</h2><p>Grab the little green squares and try not to run into yourself.</p><button type="button" data-game="snake">Play Snake</button></article>
+        <article class="card"><h2>Pong</h2><p>A quick match against the computer. First to five takes it.</p><button type="button" data-game="pong">Play Pong</button></article>
+        <article class="card"><h2>Pixel Dodge</h2><p>Keep moving and see how long you can stay clear of the falling blocks.</p><button type="button" data-game="dodge">Play Pixel Dodge</button></article>
       </section>
-      <section class="play-area" aria-label="Game player">
-        <div class="play-head"><h2 id="game-title">READY // SELECT A GAME</h2><p id="game-status" role="status" aria-live="polite">Choose a game above to begin.</p></div>
-        <canvas id="screen" width="640" height="480" aria-label="Game screen"></canvas>
-        <p class="help" id="help">Keyboard: arrow keys or WASD. Press Space to restart after a game ends.</p>
+      <section class="play-area" aria-label="Game screen">
+        <div class="play-head"><h2 id="game-title">Your screen is ready</h2><p id="game-status" role="status" aria-live="polite">Choose a game above and let's play.</p></div>
+        <canvas id="screen" width="640" height="480" tabindex="0" aria-label="Game screen"></canvas>
+        <p id="help" class="help">Use the arrow keys or WASD. Press Space to restart after a round.</p>
         <div class="touch" aria-label="Touch controls">
           <button type="button" data-key="ArrowLeft" aria-label="Move left">←</button><button type="button" data-key="ArrowUp" aria-label="Move up">↑</button><button type="button" data-key="ArrowDown" aria-label="Move down">↓</button><button type="button" data-key="ArrowRight" aria-label="Move right">→</button>
         </div>
@@ -61,77 +70,106 @@
       const title = document.querySelector('#game-title');
       const status = document.querySelector('#game-status');
       const help = document.querySelector('#help');
-      const W = canvas.width, H = canvas.height;
-      const green = '#39ff78', pale = '#d9ffe3';
-      let mode = '', running = false, ended = false, score = 0, last = 0, frame = 0;
-      let snake, direction, nextDirection, food, paddle, ball, blocks, player;
-      const rand = n => Math.floor(Math.random() * n);
-      function base() { ctx.fillStyle = '#020805'; ctx.fillRect(0,0,W,H); ctx.strokeStyle = 'rgba(57,255,120,.08)'; for(let x=0;x<W;x+=32){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();} for(let y=0;y<H;y+=32){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();} }
-      function text(msg,y,size=22) { ctx.fillStyle=green; ctx.font=`bold ${size}px Courier New`; ctx.textAlign='center'; ctx.fillText(msg,W/2,y); }
+      const W = canvas.width, H = canvas.height, cell = 32;
+      const green = '#9ee493', bright = '#c5ffb8';
+      let mode = '', running = false, ended = false, score = 0, lastStep = 0, tick = 0;
+      let snake = [], direction = {x:1,y:0}, nextDirection = {x:1,y:0}, food, playerX, blocks = [], paddleY, ball, cpuScore = 0;
+
+      function background() {
+        ctx.fillStyle = '#071109'; ctx.fillRect(0,0,W,H);
+        ctx.strokeStyle = 'rgba(158,228,147,.07)';
+        for (let x=0;x<W;x+=32) { ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,H); ctx.stroke(); }
+        for (let y=0;y<H;y+=32) { ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(W,y); ctx.stroke(); }
+      }
+      function message(first, second='') {
+        ctx.fillStyle=green; ctx.textAlign='center'; ctx.font='bold 23px Courier New'; ctx.fillText(first,W/2,H/2);
+        if(second){ctx.font='14px Courier New';ctx.fillText(second,W/2,H/2+34);}
+      }
+      function placeFood() {
+        do { food={x:Math.floor(Math.random()*20),y:Math.floor(Math.random()*15)}; }
+        while(snake.some(part=>part.x===food.x&&part.y===food.y));
+      }
+      function serveBall() { ball={x:W/2,y:H/2,vx:Math.random()<.5?-4:4,vy:(Math.random()*4)-2}; }
       function start(game) {
-        mode=game; running=true; ended=false; score=0; last=0; frame=0;
-        if(game==='snake'){ title.textContent='MATRIX SNAKE'; status.textContent='Score: 0'; help.textContent='Arrow keys or WASD to turn. Collect the glowing data packet.'; snake=[{x:10,y:8},{x:9,y:8},{x:8,y:8}]; direction={x:1,y:0}; nextDirection={x:1,y:0}; placeFood(); }
-        if(game==='pong'){ title.textContent='NEON PONG'; status.textContent='First to 5 wins'; help.textContent='Use ↑/↓ or W/S to move your paddle. Space starts or restarts.'; paddle={y:H/2-48}; resetBall(); running=false; }
-        if(game==='dodge'){ title.textContent='PIXEL DODGE'; status.textContent='Score: 0'; help.textContent='Use ←/→ or A/D to dodge the falling blocks.'; player={x:W/2,y:H-54}; blocks=[]; }
-        draw();
+        mode=game; running=true; ended=false; score=0; tick=0; lastStep=0;
+        if(game==='snake'){
+          title.textContent='Snake'; status.textContent='Score: 0'; help.textContent='Arrow keys or WASD to turn. Eat the green square; avoid the walls and your tail.';
+          snake=[{x:10,y:8},{x:9,y:8},{x:8,y:8}]; direction={x:1,y:0}; nextDirection={x:1,y:0}; placeFood();
+        } else if(game==='pong'){
+          title.textContent='Pong'; status.textContent='First to five wins'; help.textContent='Move your paddle with ↑/↓ or W/S. First player to five points wins.';
+          paddleY=H/2-48; cpuScore=0; serveBall();
+        } else {
+          title.textContent='Pixel Dodge'; status.textContent='Survival: 0'; help.textContent='Move with ←/→ or A/D. On touch screens, the arrow buttons work too.';
+          playerX=W/2; blocks=[];
+        }
+        draw(); canvas.focus({preventScroll:true});
       }
-      function placeFood(){ food={x:rand(20),y:rand(15)}; if(snake.some(p=>p.x===food.x&&p.y===food.y)) placeFood(); }
-      function resetBall(){ ball={x:W/2,y:H/2,vx:4*(Math.random()<.5?-1:1),vy:(Math.random()*4-2)}; }
-      function over(message){ running=false; ended=true; status.textContent=message; draw(); }
-      function draw(){
-        base();
-        if(!mode){text('SELECT A GAME',H/2,24);text('READY PLAYER ONE',H/2+38,14);return;}
+      function finish(text) { running=false; ended=true; status.textContent=text; draw(); }
+      function draw() {
+        background();
+        if(!mode){message('Ready for a quick game?','Choose one of the games above.');return;}
         if(mode==='snake'){
-          ctx.fillStyle=green; ctx.fillRect(food.x*32+4,food.y*32+4,24,24);
-          snake.forEach((p,i)=>{ctx.fillStyle=i===0?pale:green;ctx.fillRect(p.x*32+3,p.y*32+3,26,26);});
-          if(ended){text('SIGNAL LOST',H/2-8);text('SPACE TO RESTART',H/2+28,14);}
+          ctx.fillStyle=green;ctx.fillRect(food.x*cell+5,food.y*cell+5,22,22);
+          snake.forEach((part,index)=>{ctx.fillStyle=index===0?bright:green;ctx.fillRect(part.x*cell+3,part.y*cell+3,26,26);});
+          if(ended)message('Oops, game over!',`You scored ${score}. Press Space to try again.`);
         } else if(mode==='pong'){
-          ctx.fillStyle=green;ctx.fillRect(24,paddle.y,12,96);ctx.fillRect(W-36,ball.aiY||H/2-48,12,96);ctx.fillRect(ball.x,ball.y,12,12);
-          ctx.fillStyle='rgba(57,255,120,.35)';for(let y=0;y<H;y+=28)ctx.fillRect(W/2-2,y,4,14);
-          text(`${score}  :  ${ball.cpuScore||0}`,36,24);
-          if(!running&&!ended){text('PRESS SPACE TO SERVE',H/2+10,16);} if(ended){text(status.textContent,H/2-8,20);text('SPACE TO PLAY AGAIN',H/2+28,14);}
-        } else if(mode==='dodge'){
-          ctx.fillStyle=pale;ctx.fillRect(player.x-14,player.y-14,28,28);
-          ctx.fillStyle=green;blocks.forEach(b=>ctx.fillRect(b.x,b.y,b.w,b.h));
-          if(ended){text('PLAYER DOWN',H/2-8);text('SPACE TO RESTART',H/2+28,14);}
+          ctx.fillStyle=green;ctx.fillRect(25,paddleY,12,96);ctx.fillRect(W-37,ball.cpuY||H/2-48,12,96);ctx.fillRect(ball.x,ball.y,12,12);
+          ctx.fillStyle='rgba(158,228,147,.35)';for(let y=0;y<H;y+=28)ctx.fillRect(W/2-2,y,4,14);
+          ctx.fillStyle=bright;ctx.textAlign='center';ctx.font='bold 22px Courier New';ctx.fillText(`${score}  :  ${cpuScore}`,W/2,36);
+          if(ended)message(status.textContent,'Press Space to play another round.');
+        } else {
+          ctx.fillStyle=bright;ctx.fillRect(playerX-14,H-68,28,28);ctx.fillStyle=green;blocks.forEach(block=>ctx.fillRect(block.x,block.y,block.w,block.h));
+          if(ended)message('That was close!',`You lasted ${Math.floor(score/5)} seconds. Space to go again.`);
         }
       }
-      function tick(time){
-        requestAnimationFrame(tick); if(!running||time-last<90)return; last=time; frame++;
+      function step() {
+        tick++;
         if(mode==='snake'){
-          direction=nextDirection; const head={x:snake[0].x+direction.x,y:snake[0].y+direction.y};
-          if(head.x<0||head.x>=20||head.y<0||head.y>=15||snake.some(p=>p.x===head.x&&p.y===head.y)){over(`GAME OVER // SCORE ${score}`);return;}
-          snake.unshift(head); if(head.x===food.x&&head.y===food.y){score++;status.textContent=`Score: ${score}`;placeFood();}else snake.pop();
+          direction=nextDirection;const head={x:snake[0].x+direction.x,y:snake[0].y+direction.y};
+          const ate=head.x===food.x&&head.y===food.y;
+          if(head.x<0||head.x>=20||head.y<0||head.y>=15||snake.slice(0,ate?snake.length:snake.length-1).some(part=>part.x===head.x&&part.y===head.y)){finish(`Game over — score ${score}`);return;}
+          snake.unshift(head);if(ate){score++;status.textContent=`Score: ${score}`;placeFood();}else snake.pop();
         } else if(mode==='pong'){
-          if(ball.x<32){ if(ball.y>=paddle.y&&ball.y<=paddle.y+96){ball.vx=Math.abs(ball.vx)*1.06;ball.vy+=(ball.y-(paddle.y+48))*.08;}else{ball.cpuScore=(ball.cpuScore||0)+1; if(ball.cpuScore>=5){over('CPU WINS');return;} resetBall();ball.cpuScore=(ball.cpuScore||0);}}
-          if(ball.x>W-48){score++;if(score>=5){over('YOU WIN!');return;}resetBall();ball.cpuScore=ball.cpuScore||0;}
+          if(ball.x<37){if(ball.y>=paddleY&&ball.y<=paddleY+96){ball.vx=Math.abs(ball.vx);ball.vy+=(ball.y-(paddleY+48))*.08;}else{cpuScore++;serveBall();}}
+          if(ball.x>W-49){score++;if(score>=5){finish('You won!');return;}ball.vx=-Math.abs(ball.vx);}
           ball.x+=ball.vx;ball.y+=ball.vy;if(ball.y<0||ball.y>H-12)ball.vy*=-1;
-          ball.aiY=Math.max(0,Math.min(H-96,ball.y-48+(Math.random()-.5)*18));status.textContent=`YOU ${score}  —  CPU ${ball.cpuScore||0}`;
-        } else if(mode==='dodge'){
-          if(frame%7===0)blocks.push({x:rand(W-24),y:-28,w:18+rand(24),h:18+rand(20),speed:3+Math.random()*3+score/20});
-          blocks.forEach(b=>b.y+=b.speed);blocks=blocks.filter(b=>b.y<H+30);score++;
-          if(blocks.some(b=>Math.abs(player.x-(b.x+b.w/2))<b.w/2+12&&Math.abs(player.y-(b.y+b.h/2))<b.h/2+12)){over(`GAME OVER // SCORE ${Math.floor(score/5)}`);return;}
-          status.textContent=`Survival: ${Math.floor(score/5)}`;
+          ball.cpuY=Math.max(0,Math.min(H-96,ball.y-48));status.textContent=`You ${score} — Computer ${cpuScore}`;
+          if(cpuScore>=5){finish('The computer got this one. Rematch?');return;}
+        } else {
+          if(tick%8===0)blocks.push({x:Math.random()*(W-30),y:-28,w:18+Math.random()*22,h:18+Math.random()*18,speed:3+Math.random()*2+score/400});
+          blocks.forEach(block=>block.y+=block.speed);blocks=blocks.filter(block=>block.y<H);
+          if(blocks.some(block=>Math.abs(playerX-(block.x+block.w/2))<block.w/2+13&&Math.abs(H-54-(block.y+block.h/2))<block.h/2+13)){finish(`Game over — survived ${Math.floor(score/5)} seconds`);return;}
+          score++;status.textContent=`Still going: ${Math.floor(score/5)} seconds`;
         }
-        draw();
       }
-      function key(event){
-        const k=event.key.toLowerCase();
-        if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k)||k==='w'||k==='a'||k==='s'||k==='d')event.preventDefault();
-        if(k===' '){if(!mode)return;if(mode==='pong'&&!ended){running=true;status.textContent='First to 5 wins';}else if(ended)start(mode);return;}
+      function frame(time) {
+        requestAnimationFrame(frame);
+        if(!running||time-lastStep<100)return;
+        lastStep=time;step();if(running)draw();
+      }
+      function onKey(event) {
+        const key=event.key.toLowerCase();
+        if(!mode)return;
+        if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(key)||['w','a','s','d'].includes(key))event.preventDefault();
+        if(key===' '){if(ended)start(mode);return;}
         if(mode==='snake'){
-          if((k==='arrowup'||k==='w')&&direction.y!==1)nextDirection={x:0,y:-1};
-          if((k==='arrowdown'||k==='s')&&direction.y!==-1)nextDirection={x:0,y:1};
-          if((k==='arrowleft'||k==='a')&&direction.x!==1)nextDirection={x:-1,y:0};
-          if((k==='arrowright'||k==='d')&&direction.x!==-1)nextDirection={x:1,y:0};
-        } else if(mode==='pong'){if(k==='arrowup'||k==='w')paddle.y=Math.max(0,paddle.y-28);if(k==='arrowdown'||k==='s')paddle.y=Math.min(H-96,paddle.y+28);}
-        else if(mode==='dodge'){if(k==='arrowleft'||k==='a')player.x=Math.max(14,player.x-28);if(k==='arrowright'||k==='d')player.x=Math.min(W-14,player.x+28);}
+          if((key==='arrowup'||key==='w')&&direction.y!==1)nextDirection={x:0,y:-1};
+          if((key==='arrowdown'||key==='s')&&direction.y!==-1)nextDirection={x:0,y:1};
+          if((key==='arrowleft'||key==='a')&&direction.x!==1)nextDirection={x:-1,y:0};
+          if((key==='arrowright'||key==='d')&&direction.x!==-1)nextDirection={x:1,y:0};
+        } else if(mode==='pong'){
+          if(key==='arrowup'||key==='w')paddleY=Math.max(0,paddleY-28);
+          if(key==='arrowdown'||key==='s')paddleY=Math.min(H-96,paddleY+28);
+        } else {
+          if(key==='arrowleft'||key==='a')playerX=Math.max(14,playerX-30);
+          if(key==='arrowright'||key==='d')playerX=Math.min(W-14,playerX+30);
+        }
         draw();
       }
       document.querySelectorAll('[data-game]').forEach(button=>button.addEventListener('click',()=>start(button.dataset.game)));
-      document.addEventListener('keydown',key);
-      document.querySelectorAll('[data-key]').forEach(button=>{button.addEventListener('click',()=>document.dispatchEvent(new KeyboardEvent('keydown',{key:button.dataset.key,bubbles:true})));});
-      base();text('SELECT A GAME',H/2,24);text('READY PLAYER ONE',H/2+38,14);requestAnimationFrame(tick);
+      document.addEventListener('keydown',onKey);
+      document.querySelectorAll('[data-key]').forEach(button=>button.addEventListener('click',()=>document.dispatchEvent(new KeyboardEvent('keydown',{key:button.dataset.key,bubbles:true,cancelable:true}))));
+      background();message('Ready for a quick game?','Choose one of the games above.');requestAnimationFrame(frame);
     })();
   </script>
 </body>
