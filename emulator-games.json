@@ -147,12 +147,12 @@
     "title": "Sonic the Hedgehog (Genesis)",
     "console": "segaMD",
     "description": "Sega Genesis / Mega Drive game.",
-    "rom": "./rom/Sonic The Hedgehog.genesis"
+    "rom": "./rom/Sonic The Hedgehog.gen"
   },
   {
     "title": "Mortal Kombat (Genesis)",
     "console": "segaMD",
     "description": "Sega Genesis / Mega Drive game.",
-    "rom": "./rom/Mortal Komba.genesis"
+    "rom": "./rom/Mortal Komba.gen"
   }
 ]
