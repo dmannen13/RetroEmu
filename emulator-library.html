@@ -27,7 +27,7 @@
   </div>
   <script>
     (()=>{
-      const DATA_PATH='https://cdn.emulatorjs.org/stable/data/',library=document.querySelector('#library'),status=document.querySelector('#status'),currentGame=document.querySelector('#current-game'),gameScreen=document.querySelector('#game'),searchInput=document.querySelector('#game-search-input'),searchResults=document.querySelector('#search-results'),allowedCores=new Set(['nes','snes','gba','nds','gb','n64','psx']);
+      const DATA_PATH='https://cdn.emulatorjs.org/stable/data/',library=document.querySelector('#library'),status=document.querySelector('#status'),currentGame=document.querySelector('#current-game'),gameScreen=document.querySelector('#game'),searchInput=document.querySelector('#game-search-input'),searchResults=document.querySelector('#search-results'),allowedCores=new Set(['nes','snes','gba','nds','gb','n64','segaMD','psx']);
       let loading=false,loaderAdded=false,availableGames=[];
       function showMessage(message){const item=document.createElement('p');item.className='empty';item.textContent=message;library.replaceChildren(item)}
       function play(game,button){
