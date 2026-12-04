@@ -84,6 +84,18 @@
     "rom": "./rom/Kirbys Adventure.nes"
   },
   {
+    "title": "Super Mario Bros. 2 (NES)",
+    "console": "nes",
+    "description": "NES game.",
+    "rom": "./rom/Super Mario Bros. 2.nes"
+  },
+  {
+    "title": "Super Mario Bros. 3 (NES)",
+    "console": "nes",
+    "description": "NES game.",
+    "rom": "./rom/Super Mario Bros. 3.nes"
+  },
+  {
     "title": "Daffy Duck Starring as Duck Dodgers (Nintendo 64)",
     "console": "n64",
     "description": "Nintendo 64 game.",
@@ -142,6 +154,18 @@
     "console": "n64",
     "description": "Nintendo 64 game.",
     "rom": "./rom/Legend of Zelda, The - Ocarina of Time.n64"
+  },
+  {
+    "title": "Donkey Kong Country (SNES)",
+    "console": "snes",
+    "description": "Super Nintendo game.",
+    "rom": "./rom/Donkey Kong Country.snes"
+  },
+  {
+    "title": "Super Metroid (SNES)",
+    "console": "snes",
+    "description": "Super Nintendo game.",
+    "rom": "./rom/Super Metroid.snes"
   },
   {
     "title": "Sonic the Hedgehog (Genesis)",
