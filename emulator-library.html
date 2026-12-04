@@ -36,7 +36,8 @@
         let romUrl;try{romUrl=new URL(game.rom,window.location.href)}catch{status.textContent='Sorry, this game has an invalid file location.';return}
         if(!['https:','http:'].includes(romUrl.protocol)){status.textContent='This game file needs a web address to load.';return}
         loading=true;button.disabled=true;currentGame.textContent=game.title;status.textContent=`Getting ${game.title} ready…`;gameScreen.replaceChildren();
-        window.EJS_player='#game';window.EJS_core=game.console;window.EJS_gameName=game.title;window.EJS_gameUrl=romUrl.href;window.EJS_pathtodata=DATA_PATH;window.EJS_threads=window.crossOriginIsolated;
+        window.EJS_player='#game';window.EJS_core=game.console;window.EJS_gameName=game.title;window.EJS_gameUrl=romUrl.href;window.EJS_pathtodata=DATA_PATH;
+        window.EJS_threads=false;
         const loader=document.createElement('script');loader.src=DATA_PATH+'loader.js';
         loader.onerror=()=>{status.textContent='The emulator could not connect. Check your internet connection and try again.';loading=false;button.disabled=false;loader.remove();loaderAdded=false};
         loader.onload=()=>{loading=false;loaderAdded=true;status.textContent=`Starting ${game.title}… Hope you have fun!`};document.body.appendChild(loader)
@@ -45,7 +46,7 @@
         const query=searchInput.value.trim().toLocaleLowerCase();
         const matches=availableGames.filter(game=>[game.title,game.console,game.description||''].join(' ').toLocaleLowerCase().includes(query));
         if(!matches.length){showMessage(query?'No games match your search. Try another title, console, or description.':'The shelf is empty for now. Check the game list in emulator-games.json.');searchResults.textContent=query?'No games found.':'0 games';return}
-        library.replaceChildren();matches.forEach(game=>{const card=document.createElement('article');card.className='card';const heading=document.createElement('h2');heading.textContent=game.title;const description=document.createElement('p');description.textContent=game.description||`${game.console.toUpperCase()} game.`;const button=document.createElement('button');button.type='button';button.textContent='Play';button.addEventListener('click',()=>play(game,button));card.append(heading,description,button);library.appendChild(card)});
+        library.replaceChildren();matches.forEach(game=>{const card=document.createElement('article');card.className='card';const heading=document.createElement('h2');heading.textContent=game.title;const description=document.createElement('p');description.textContent=game.description||`${game.console.toUpperCase()} game`;const button=document.createElement('button');button.type='button';button.textContent='Play';button.addEventListener('click',()=>play(game,button));card.append(heading,description,button);library.appendChild(card)});
         searchResults.textContent=query?`${matches.length} ${matches.length===1?'game':'games'} found.`:`${matches.length} ${matches.length===1?'game':'games'} available.`
       }
       function render(games){
