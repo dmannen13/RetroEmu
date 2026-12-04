@@ -3,52 +3,78 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#101710">
+  <meta name="theme-color" content="#c0c0c0">
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
   <link rel="stylesheet" href="./glitch.css">
   <title>RetroEmu — The game shelf</title>
   <style>
-    :root{color-scheme:dark;--case:#1b211a;--panel:#20271e;--screen:#071109;--green:#9ee493;--bright:#c5ffb8;--muted:#9ba995;--line:#53614e}
-    *{box-sizing:border-box}
-    body{min-height:100vh;margin:0;padding:1px 0 30px;color:var(--bright);background:#101710;font:15px/1.55 "Courier New",monospace}
-    button,input{font:inherit}
-    .computer{width:min(1120px,calc(100% - 32px));margin:30px auto;overflow:hidden;border:1px solid #68745f;border-radius:12px;background:var(--case);box-shadow:0 18px 60px #0009}
-    header{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:18px 24px;border-bottom:1px solid var(--line);background:linear-gradient(#30392d,#252d23)}
-    .brand{display:flex;align-items:center;gap:13px}.mark{display:grid;width:44px;height:44px;place-items:center;border:1px solid #87977d;border-radius:8px;background:#141b13;font-size:23px;font-weight:bold}
-    h1{margin:0;color:var(--bright);font:clamp(24px,4vw,36px)/1 Impact,Haettenschweiler,"Arial Black",sans-serif;letter-spacing:1px}.tagline{margin:5px 0 0;color:var(--muted);font-size:12px}
-    nav{display:flex;flex-wrap:wrap;gap:8px}nav a{padding:7px 10px;border:1px solid var(--line);border-radius:5px;color:var(--bright);background:#171e16;font-size:11px;text-decoration:none}
-    nav a:hover,nav a:focus-visible,button:hover,button:focus-visible,input:focus-visible{outline:2px solid var(--green);outline-offset:2px}
-    main{padding:24px}.intro{max-width:800px;margin:0 0 13px;color:var(--muted)}
-    .note{margin:0 0 20px;padding:12px 14px;border-left:3px solid var(--green);border-radius:3px;color:var(--muted);background:var(--panel);font-size:12px}.note strong{color:var(--bright)}
-    .game-search{max-width:540px;margin:18px 0}.game-search label{display:block;margin-bottom:7px;color:var(--green);font-size:12px;font-weight:bold}.game-search input{width:100%;min-height:42px;padding:9px 11px;border:1px solid #697662;border-radius:5px;color:var(--bright);background:#111710}.help-text{min-height:1em;margin:7px 0;color:var(--muted);font-size:11px}
-    .library{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.card{padding:16px;border:1px solid var(--line);border-radius:6px;background:var(--panel)}.card h2{margin:0 0 6px;font-size:17px}.card p{min-height:42px;margin:0 0 13px;color:var(--muted);font-size:12px}
-    button{padding:9px 12px;border:1px solid #718268;border-radius:4px;color:var(--bright);background:#313a2e;cursor:pointer}button:hover{background:#3c4a36}button:disabled{cursor:wait;opacity:.65}
-    .empty{grid-column:1/-1;padding:15px;border:1px dashed var(--line);border-radius:5px;color:var(--muted)}
-    .player{scroll-margin-top:16px;margin-top:20px;padding:14px;border:1px solid var(--line);border-radius:7px;background:#141b13}.player h2{margin:0 0 7px;font-size:15px}#status{min-height:24px;margin:0 0 10px;color:var(--green);font-size:12px}
-    #game{width:100%;height:clamp(320px,65vh,640px);overflow:hidden;border:1px solid #344631;border-radius:5px;background:var(--screen);contain:layout paint size}#game iframe,#game canvas{max-width:100%;max-height:100%}
-    @media(max-width:620px){.computer{width:calc(100% - 18px);margin:10px auto}header,main{padding:15px}.tagline{max-width:230px}}
-    @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto!important}}
+    .computer { width:min(1120px,calc(100% - 32px)); }
+    main { display:block; padding:18px; }
+    .intro { margin:4px 3px 14px; color:#202020; font-size:12px; }
+    .layout { display:grid; grid-template-columns:minmax(230px,280px) minmax(0,1fr); align-items:start; gap:0; }
+    .settings { min-width:0; margin:3px; }
+    .settings .note { margin:14px 0 0; padding:10px; border:1px solid #777; background:#e5e5e5; color:#222; font-size:11px; }
+    .settings .note strong { color:#000; }
+    .game-search { margin-top:14px; }
+    .game-search label { margin-top:0; }
+    .game-search input { width:100%; min-height:38px; padding:7px; border:2px solid; border-color:#000 #fff #fff #000; border-radius:0; background:#fff; color:#111; font:12px "Courier New",monospace; }
+    #search-results { min-height:1em; margin:6px 0 0; color:#333; font-size:11px; }
+    .catalog-area { min-width:0; margin:3px; padding:18px; border:1px solid; border-color:#000 #fff #fff #000; background:#c0c0c0; color:#000; }
+    .catalog-heading { margin:0 0 12px; color:#000; font-size:17px; }
+    .library { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:10px; }
+    .card { min-width:0; padding:13px; border:2px solid; border-color:#fff #000 #000 #fff; background:#d7d7d7; color:#000; }
+    .card h3 { margin:0 0 7px; color:#000; font-size:15px; }
+    .card p { min-height:36px; margin:0 0 12px; color:#292929; font-size:11px; line-height:1.45; }
+    .card button { width:100%; min-height:32px; }
+    .empty { grid-column:1/-1; margin:0; padding:14px; border:1px dashed #555; background:#e5e5e5; color:#222; font-size:12px; }
+    .player { scroll-margin-top:16px; margin:14px 3px 3px; padding:14px; }
+    .player h2 { margin:0 0 6px; }
+    #status { min-height:24px; margin:0 0 10px; }
+    #game { position:relative; width:100%; height:clamp(320px,60vh,640px); overflow:hidden; border:3px solid; border-color:#444 #fff #fff #444; background:#071109; contain:layout paint size; }
+    #game iframe,#game canvas { max-width:100%; max-height:100%; }
+    @media(max-width:760px) {
+      body { padding:12px; }
+      .computer { width:100%; }
+      .layout { grid-template-columns:1fr; }
+      .catalog-area { padding:14px; }
+      .library { grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); }
+    }
+    @media(max-width:420px) { body { padding:8px; } .library { grid-template-columns:1fr; } }
+    @media(prefers-reduced-motion:reduce) { html { scroll-behavior:auto!important; } }
   </style>
 </head>
 <body>
   <div class="computer">
     <header>
-      <div class="brand"><div class="mark" aria-hidden="true">R</div><div><h1>The game shelf</h1><p class="tagline">A little collection of games, ready when you are.</p></div></div>
+      <div class="brand">
+        <div class="mark" aria-hidden="true">R</div>
+        <div><h1>The game shelf</h1><p class="tagline">A little collection of games, ready when you are.</p></div>
+      </div>
       <nav aria-label="Main navigation"><a href="./index.html">Emulator</a><a href="./games.html">Mini-games</a></nav>
     </header>
     <main>
-      <p class="intro">These are games that have been added to this site's collection. Choose one to load it right here—no need to leave the page.</p>
-      <p class="note"><strong>A quick note:</strong> The game files are supplied by the site owner, not by the emulator. Only games you have permission to use should be added to the collection.</p>
-      <div class="game-search">
-        <label for="game-search-input">Search games</label>
-        <input id="game-search-input" type="search" placeholder="Search by game title, console, or description…" aria-controls="library" autocomplete="off">
-        <p id="search-results" class="help-text" role="status" aria-live="polite"></p>
+      <p class="intro">Browse the collection, choose a game, and play it right here in the emulator.</p>
+      <div class="layout">
+        <aside class="settings" aria-labelledby="browse-title">
+          <h2 id="browse-title">Find a game</h2>
+          <p class="help-text">Search by title, console, or description.</p>
+          <div class="game-search">
+            <label for="game-search-input">Search games</label>
+            <input id="game-search-input" type="search" placeholder="Type to search…" aria-controls="library" autocomplete="off">
+            <p id="search-results" role="status" aria-live="polite"></p>
+          </div>
+          <p class="note"><strong>Good to know:</strong> Game files are supplied by the site owner, not the emulator. Only games you have permission to use should be added to the collection.</p>
+        </aside>
+        <div class="catalog-area">
+          <h2 class="catalog-heading">Available games</h2>
+          <section id="library" class="library" aria-label="Available games"><p class="empty">Just checking the shelf…</p></section>
+          <section class="player" id="game-player" aria-label="Emulator player" tabindex="-1">
+            <h2 id="current-game">Your screen is ready</h2>
+            <p id="status" role="status" aria-live="polite">Choose a game above and it will appear here.</p>
+            <div id="game"></div>
+          </section>
+        </div>
       </div>
-      <section id="library" class="library" aria-label="Available games"><p class="empty">Just checking the shelf…</p></section>
-      <section class="player" id="game-player" aria-label="Emulator player" tabindex="-1">
-        <h2 id="current-game">Your screen is ready</h2>
-        <p id="status" role="status" aria-live="polite">Pick a game from the shelf and it will appear here.</p>
-        <div id="game"></div>
-      </section>
     </main>
   </div>
   <script>
@@ -98,8 +124,6 @@
         window.EJS_gameUrl = romUrl.href;
         window.EJS_pathtodata = DATA_PATH;
         window.EJS_threads = window.crossOriginIsolated === true && typeof SharedArrayBuffer !== 'undefined';
-
-        // Bring the player into view as soon as the user chooses a game.
         player.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
 
         const loader = document.createElement('script');
@@ -131,7 +155,7 @@
         matches.forEach(game => {
           const card = document.createElement('article');
           card.className = 'card';
-          const heading = document.createElement('h2');
+          const heading = document.createElement('h3');
           heading.textContent = game.title;
           const description = document.createElement('p');
           description.textContent = typeof game.description === 'string' && game.description.trim() ? game.description : `${game.console.toUpperCase()} game`;
