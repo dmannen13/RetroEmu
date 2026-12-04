@@ -87,61 +87,61 @@
     "title": "Daffy Duck Starring as Duck Dodgers (Nintendo 64)",
     "console": "n64",
     "description": "Nintendo 64 game.",
-    "rom": "./rom/Daffy Duck Starring as Duck Dodgers.z64"
+    "rom": "./rom/Daffy Duck Starring as Duck Dodgers.n64"
   },
   {
     "title": "Excitebike 64 (Nintendo 64)",
     "console": "n64",
     "description": "Nintendo 64 game.",
-    "rom": "./rom/Excitebike 64.z64"
+    "rom": "./rom/Excitebike 64.n64"
   },
   {
     "title": "Mario Kart 64 (Nintendo 64)",
     "console": "n64",
     "description": "Nintendo 64 game.",
-    "rom": "./rom/Mario Kart 64.z64"
+    "rom": "./rom/Mario Kart 64.n64"
   },
   {
     "title": "Mortal Kombat Trilogy (Nintendo 64)",
     "console": "n64",
     "description": "Nintendo 64 game.",
-    "rom": "./rom/Mortal Kombat Trilogy.z64"
+    "rom": "./rom/Mortal Kombat Trilogy.n64"
   },
   {
     "title": "Paper Mario (Nintendo 64)",
     "console": "n64",
     "description": "Nintendo 64 game.",
-    "rom": "./rom/Paper Mario.z64"
+    "rom": "./rom/Paper Mario.n64"
   },
   {
     "title": "Rayman 2: The Great Escape (Nintendo 64)",
     "console": "n64",
     "description": "Nintendo 64 game.",
-    "rom": "./rom/Rayman 2 - The Great Escape.z64"
+    "rom": "./rom/Rayman 2 - The Great Escape.n64"
   },
   {
     "title": "Star Fox 64 (Nintendo 64)",
     "console": "n64",
     "description": "Nintendo 64 game.",
-    "rom": "./rom/Star Fox 64.z64"
+    "rom": "./rom/Star Fox 64.n64"
   },
   {
     "title": "Super Mario 64 (Nintendo 64)",
     "console": "n64",
     "description": "Nintendo 64 game.",
-    "rom": "./rom/Super Mario 64.z64"
+    "rom": "./rom/Super Mario 64.n64"
   },
   {
     "title": "Super Smash Bros. (Nintendo 64)",
     "console": "n64",
     "description": "Nintendo 64 game.",
-    "rom": "./rom/Super Smash Bros.z64"
+    "rom": "./rom/Super Smash Bros.n64"
   },
   {
     "title": "The Legend of Zelda: Ocarina of Time (Nintendo 64)",
     "console": "n64",
     "description": "Nintendo 64 game.",
-    "rom": "./rom/Legend of Zelda, The - Ocarina of Time.z64"
+    "rom": "./rom/Legend of Zelda, The - Ocarina of Time.n64"
   },
   {
     "title": "Sonic the Hedgehog (Genesis)",
