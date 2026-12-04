@@ -37,7 +37,7 @@
         if(!['https:','http:'].includes(romUrl.protocol)){status.textContent='This game file needs a web address to load.';return}
         loading=true;button.disabled=true;currentGame.textContent=game.title;status.textContent=`Getting ${game.title} ready…`;gameScreen.replaceChildren();
         window.EJS_player='#game';window.EJS_core=game.console;window.EJS_gameName=game.title;window.EJS_gameUrl=romUrl.href;window.EJS_pathtodata=DATA_PATH;
-        window.EJS_threads=false;
+        window.EJS_threads=window.crossOriginIsolated;
         const loader=document.createElement('script');loader.src=DATA_PATH+'loader.js';
         loader.onerror=()=>{status.textContent='The emulator could not connect. Check your internet connection and try again.';loading=false;button.disabled=false;loader.remove();loaderAdded=false};
         loader.onload=()=>{loading=false;loaderAdded=true;status.textContent=`Starting ${game.title}… Hope you have fun!`};document.body.appendChild(loader)
