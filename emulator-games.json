@@ -96,6 +96,72 @@
     "rom": "./rom/Super Mario Bros. 3.nes"
   },
   {
+    "title": "Pokémon Red Version (Game Boy)",
+    "console": "gb",
+    "description": "Game Boy game.",
+    "rom": "./rom/Pokemon - Red Version.gb"
+  },
+  {
+    "title": "Pokémon Blue Version (Game Boy)",
+    "console": "gb",
+    "description": "Game Boy game.",
+    "rom": "./rom/Pokemon - Blue Version.gb"
+  },
+  {
+    "title": "Pokémon Yellow Version — Special Pikachu Edition (Game Boy)",
+    "console": "gb",
+    "description": "Game Boy game.",
+    "rom": "./rom/Pokemon - Yellow Version - Special Pikachu Edition.gb"
+  },
+  {
+    "title": "Pokémon Gold Version (Game Boy Color)",
+    "console": "gbc",
+    "description": "Game Boy Color game.",
+    "rom": "./rom/Pokemon - Gold Version.gbc"
+  },
+  {
+    "title": "Pokémon Silver Version (Game Boy Color)",
+    "console": "gbc",
+    "description": "Game Boy Color game.",
+    "rom": "./rom/Pokemon - Silver Version.gbc"
+  },
+  {
+    "title": "Pokémon Crystal Version (Game Boy Color)",
+    "console": "gbc",
+    "description": "Game Boy Color game.",
+    "rom": "./rom/Pokemon - Crystal Version.gbc"
+  },
+  {
+    "title": "Pokémon Ruby Version (Game Boy Advance)",
+    "console": "gba",
+    "description": "Game Boy Advance game.",
+    "rom": "./rom/Pokemon - Ruby Version.gba"
+  },
+  {
+    "title": "Pokémon Sapphire Version (Game Boy Advance)",
+    "console": "gba",
+    "description": "Game Boy Advance game.",
+    "rom": "./rom/Pokemon - Sapphire Version.gba"
+  },
+  {
+    "title": "Pokémon Emerald Version (Game Boy Advance)",
+    "console": "gba",
+    "description": "Game Boy Advance game.",
+    "rom": "./rom/Pokemon - Emerald Version.gba"
+  },
+  {
+    "title": "Pokémon FireRed Version (Game Boy Advance)",
+    "console": "gba",
+    "description": "Game Boy Advance game.",
+    "rom": "./rom/Pokemon - FireRed Version.gba"
+  },
+  {
+    "title": "Pokémon LeafGreen Version (Game Boy Advance)",
+    "console": "gba",
+    "description": "Game Boy Advance game.",
+    "rom": "./rom/Pokemon - LeafGreen Version.gba"
+  },
+  {
     "title": "Daffy Duck Starring as Duck Dodgers (Nintendo 64)",
     "console": "n64",
     "description": "Nintendo 64 game.",
