@@ -180,6 +180,12 @@
     "rom": "./rom/Mario Kart 64.n64"
   },
   {
+    "title": "Mario Kart DS (Nintendo DS)",
+    "console": "ds",
+    "description": "Nintendo DS game.",
+    "rom": "./rom/Mario Kart DS.ds"
+  },
+  {
     "title": "Mortal Kombat Trilogy (Nintendo 64)",
     "console": "n64",
     "description": "Nintendo 64 game.",
@@ -196,6 +202,12 @@
     "console": "n64",
     "description": "Nintendo 64 game.",
     "rom": "./rom/Rayman 2 - The Great Escape.n64"
+  },
+  {
+    "title": "Rayman 3 (Game Boy Advance)",
+    "console": "gba",
+    "description": "Game Boy Advance game.",
+    "rom": "./rom/Rayman 3.gba"
   },
   {
     "title": "Star Fox 64 (Nintendo 64)",
