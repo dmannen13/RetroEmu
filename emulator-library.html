@@ -44,6 +44,19 @@
   </style>
 </head>
 <body>
+    <script>
+    const allowedPasswords = [
+      "admin",
+      "retro26",
+      "SecretCode3"
+    ];
+
+    const password = prompt("Please enter the password to access RetroEmu:");
+    if (!allowedPasswords.includes(password)) {
+      document.body.innerHTML = "<div style='padding: 20px; font-family: \"Courier New\", monospace;'><h1>Access Denied</h1><p>Incorrect password. Refresh the page to try again.</p></div>";
+      throw new Error("Access Denied");
+    }
+  </script>
   <div class="computer">
     <header>
       <div class="brand">
