@@ -40,11 +40,11 @@
    <script>
     const allowedPasswords = [
       "admin",
-      "retro26",
+      "retrop",
       "SecretCode3"
     ];
 
-    const password = prompt("Ange lösenord för att komma in på RetroEmu:");
+    const password = prompt("Ange lösenord för att komma in på RetroEmu. Public pass retrop:");
     if (!allowedPasswords.includes(password)) {
       document.documentElement.innerHTML = "<body style='background:#000; color:#66ff66; font-family:monospace; padding:20px;'><h1>Access Denied</h1><p>Fel lösenord. Ladda om sidan för att försöka igen.</p></body>";
       window.stop();
