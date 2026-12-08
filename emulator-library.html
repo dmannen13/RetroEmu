@@ -47,11 +47,11 @@
     <script>
     const allowedPasswords = [
       "admin",
-      "retro26",
+      "retrop",
       "SecretCode3"
     ];
 
-    const password = prompt("Please enter the password to access RetroEmu:");
+    const password = prompt("Please enter the password to access RetroEmu public pass: retrop");
     if (!allowedPasswords.includes(password)) {
       document.body.innerHTML = "<div style='padding: 20px; font-family: \"Courier New\", monospace;'><h1>Access Denied</h1><p>Incorrect password. Refresh the page to try again.</p></div>";
       throw new Error("Access Denied");
@@ -76,7 +76,7 @@
             <input id="game-search-input" type="search" placeholder="Type to search…" aria-controls="library" autocomplete="off">
             <p id="search-results" role="status" aria-live="polite"></p>
           </div>
-          <p class="note"><strong>Good to know:</strong> Game files are supplied by the site owner, not the emulator. Only games you have permission to use should be added to the collection.</p>
+          <p class="note"><strong>Good to know:</strong> Game files are supplied by the site owner, not the emulator. .</p>
         </aside>
         <div class="catalog-area">
           <h2 class="catalog-heading">Available games</h2>
