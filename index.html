@@ -293,5 +293,75 @@
       });
     })();
   </script>
+  <script>
+  (() => {
+    let currentVersion = null;
+    let bannerShown = false;
+
+    function showUpdateBanner() {
+      if (bannerShown) return;
+      bannerShown = true;
+
+      const banner = document.createElement('div');
+      banner.style.cssText = `
+        position: fixed;
+        bottom: 16px;
+        right: 16px;
+        z-index: 9999;
+        background: #071109;
+        color: #72ed94;
+        border: 2px solid #72ed94;
+        padding: 12px 16px;
+        font-family: "Courier New", monospace;
+        font-size: 13px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.85);
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      `;
+
+      banner.innerHTML = `
+        <span>● Ny uppdatering tillgänglig!</span>
+        <button id="reload-update-btn" type="button" style="
+          background: #72ed94;
+          color: #071109;
+          border: none;
+          padding: 5px 10px;
+          font-family: inherit;
+          font-weight: bold;
+          cursor: pointer;
+        ">Uppdatera nu</button>
+      `;
+
+      document.body.appendChild(banner);
+      document.querySelector('#reload-update-btn').addEventListener('click', () => {
+        window.location.reload();
+      });
+    }
+
+    async function checkForUpdate() {
+      try {
+        const response = await fetch(window.location.href, {
+          method: 'HEAD',
+          cache: 'no-store'
+        });
+
+        const latestVersion = response.headers.get('etag') || response.headers.get('last-modified');
+        if (!latestVersion) return;
+
+        if (currentVersion === null) {
+          currentVersion = latestVersion;
+        } else if (currentVersion !== latestVersion) {
+          showUpdateBanner();
+        }
+      } catch (err) {
+        // Ignorera tillfälliga nätverksfel
+      }
+    }
+
+    checkForUpdate();
+    setInterval(checkForUpdate, 30000); // Kollar efter uppdateringar var 30:e sekund
+  })();
+</script> 
 </body>
 </html>
