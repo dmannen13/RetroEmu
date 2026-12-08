@@ -1,0 +1,15 @@
+{
+  "name": "RetroEmu",
+  "short_name": "RetroEmu",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#071109",
+  "theme_color": "#c0c0c0",
+  "icons": [
+    {
+      "src": "./favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
