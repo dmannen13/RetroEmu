@@ -264,9 +264,9 @@
      "rom": "./rom/Street Fighter Alpha 2 .snes"
     },
     {   
-      "title": "Street Fighter Alpha 2 (SNES)",
+      "title": "Street Fighter II (SNES)",
       "console": "snes",
       "description": "Super Nitendo Game.",
-      "rom": "./rom/Street Fighter  2 .snes"
+      "rom": "./rom/Street Fighter II.snes"
    }
   ]
