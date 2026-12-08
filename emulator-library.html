@@ -44,18 +44,46 @@
   </style>
 </head>
 <body>
-      <script>
-    const allowedPasswords = [
-      "admin",
-      "retrop",
-      "grippyboi",
-      "SecretCode3"
-    ];
+     <script>
+    const passwords = {
+      "Retrop": "basic",
+      "grippyboi": "basic",
+      "admin": "vip"
+    };
 
-    const password = prompt("Ange lösenord för att komma in på RetroEmu. Public pass: retrop");
-    if (!allowedPasswords.includes(password)) {
+    // Kolla om användaren redan är inloggad under detta besök
+    let accessLevel = sessionStorage.getItem("retroemu_access");
+
+    if (!accessLevel) {
+      const input = prompt("Ange lösenord för att komma in på RetroEmu:");
+      const password = input ? input.trim() : "";
+      accessLevel = passwords[password];
+
+      if (accessLevel) {
+        sessionStorage.setItem("retroemu_access", accessLevel);
+      }
+    }
+
+    if (!accessLevel) {
       document.documentElement.innerHTML = "<body style='background:#000; color:#66ff66; font-family:monospace; padding:20px;'><h1>Access Denied</h1><p>Fel lösenord. Ladda om sidan för att försöka igen.</p></body>";
       window.stop();
+    } else if (accessLevel === "vip") {
+      document.addEventListener("DOMContentLoaded", () => {
+        document.querySelectorAll(".vip-only").forEach(el => {
+          el.style.display = "block";
+        });
+
+        const logoMark = document.querySelector(".mark");
+        if (logoMark) {
+          logoMark.classList.add("admin-logo");
+        }
+
+        const titleEl = document.querySelector(".brand h1");
+        if (titleEl) {
+          titleEl.innerHTML = 'RetroEmu <span class="admin-badge">ADMIN</span>';
+        }
+      });
+    }
   </script>
   <div class="computer">
     <header>
