@@ -34,23 +34,117 @@
     @keyframes insert-disk { 0% { transform: translateY(0) rotate(-7deg); } 48% { transform: translateY(167px) rotate(0); } 70% { transform: translateY(167px); } 100% { transform: translateY(225px) scale(.9); opacity: 0; } }
     @media (prefers-reduced-motion: reduce) { .disk { animation-duration: .01ms; } .disk-scene, .boot-message { transition-duration: .01ms; } }
     @media (max-width: 760px) { .layout { grid-template-columns: 1fr; } }
+        @media (max-width: 760px) { .layout { grid-template-columns: 1fr; } }
+
+    /* === DEL 1: KLISTRA IN DETTA PRECIS OVANFÖR </style> === */
+    .mark.admin-logo {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(135deg, #ffd700 0%, #ffea75 50%, #b8860b 100%) !important;
+      color: #102116 !important;
+      border: 2px solid #fff8dc !important;
+      font-weight: bold;
+      animation: gold-pulse 2.5s infinite ease-in-out;
+    }
+
+    .mark.admin-logo::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -120%;
+      width: 70%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.85), transparent);
+      transform: skewX(-25deg);
+      animation: gold-shine 3s infinite;
+    }
+
+    .admin-badge {
+      position: relative;
+      overflow: hidden;
+      display: inline-block;
+      margin-left: 8px;
+      padding: 2px 6px;
+      font-size: 11px;
+      font-weight: bold;
+      letter-spacing: 0.08em;
+      color: #102116;
+      background: linear-gradient(135deg, #ffd700, #daa520);
+      border: 1px solid #fff8dc;
+      vertical-align: middle;
+      box-shadow: 0 0 8px rgba(255, 215, 0, 0.6);
+    }
+
+    .admin-badge::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -120%;
+      width: 70%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.8), transparent);
+      transform: skewX(-25deg);
+      animation: gold-shine 3s infinite 0.4s;
+    }
+
+    @keyframes gold-shine {
+      0% { left: -120%; }
+      45%, 100% { left: 160%; }
+    }
+
+    @keyframes gold-pulse {
+      0%, 100% { box-shadow: 0 0 6px rgba(255, 215, 0, 0.6); }
+      50% { box-shadow: 0 0 18px rgba(255, 215, 0, 1); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .mark.admin-logo, .mark.admin-logo::after, .admin-badge::after {
+        animation: none;
+      }
+    }
+    /* === SLUT PÅ DEL 1 === */
   </style>
 </head>
-<body>
-   <script>
-    const allowedPasswords = [
-      "admin",
-      "retrop",
-      "grippyboi",
-      "SecretCode3"
-    ];
+  </body>
+  <body>
+  <!-- === DEL 2: KLISTRA IN DETTA DIREKT UNDER <body> === -->
+  <script>
+    const passwords = {
+      "Retrop": "basic",   // Vanligt lösenord (får vanlig logga)
+      "grippyboi": "basic",   // Vanligt lösenord (får vanlig logga)
+      "Admin1": "vip"    // Ditt admin-lösenord (får glänsande guldlogga)
+    };
 
-    const password = prompt("Ange lösenord för att komma in på RetroEmu. Public pass: retrop");
-    if (!allowedPasswords.includes(password)) {
+    const password = prompt("Ange lösenord för att komma in på RetroEmu:");
+    const accessLevel = passwords[password];
+
+    if (!accessLevel) {
       document.documentElement.innerHTML = "<body style='background:#000; color:#66ff66; font-family:monospace; padding:20px;'><h1>Access Denied</h1><p>Fel lösenord. Ladda om sidan för att försöka igen.</p></body>";
       window.stop();
+    } else if (accessLevel === "vip") {
+      document.addEventListener("DOMContentLoaded", () => {
+        // Visar allt som eventuellt har class="vip-only"
+        document.querySelectorAll(".vip-only").forEach(el => {
+          el.style.display = "block";
+        });
+
+        // Gör om R-rutan till den animerade guldloggan
+        const logoMark = document.querySelector(".mark");
+        if (logoMark) {
+          logoMark.classList.add("admin-logo");
+          logoMark.textContent = "R★";
+        }
+
+        // Lägger till den glänsande ADMIN-brickan bredvid RetroEmu
+        const titleEl = document.querySelector(".brand h1");
+        if (titleEl) {
+          titleEl.innerHTML = 'RetroEmu <span class="admin-badge">ADMIN</span>';
+        }
+      });
     }
   </script>
+  <!-- === SLUT PÅ DEL 2 === -->
+
   <div class="computer">
     <header>
       <div class="brand">
