@@ -104,16 +104,25 @@
   </body>
   <body>
   <body>
-  <script>
+ <script>
     const passwords = {
       "Retrop": "basic",
       "grippyboi": "basic",
-      "Admin": "vip"
+      "admin": "vip"
     };
 
-    const input = prompt("Ange lösenord för att komma in på RetroEmu:");
-    const password = input ? input.trim() : "";
-    const accessLevel = passwords[password];
+    // Kolla om användaren redan är inloggad under detta besök
+    let accessLevel = sessionStorage.getItem("retroemu_access");
+
+    if (!accessLevel) {
+      const input = prompt("Ange lösenord för att komma in på RetroEmu:");
+      const password = input ? input.trim() : "";
+      accessLevel = passwords[password];
+
+      if (accessLevel) {
+        sessionStorage.setItem("retroemu_access", accessLevel);
+      }
+    }
 
     if (!accessLevel) {
       document.documentElement.innerHTML = "<body style='background:#000; color:#66ff66; font-family:monospace; padding:20px;'><h1>Access Denied</h1><p>Fel lösenord. Ladda om sidan för att försöka igen.</p></body>";
