@@ -262,5 +262,5 @@
     "console": "snes",
     "description": "SUper Nitendo Game.",
     "rom": "./rom/Street Fighter Alpha 2.snes"
-  }
-]
+   }
+  ]
