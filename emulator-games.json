@@ -257,7 +257,7 @@
     "description": "Sega Genesis / Mega Drive game.",
     "rom": "./rom/Mortal Komba.gen"
    },
-  {
+   {
     "title": "Street Fighter Alpha 2 (SNES)",
     "console": "snes",
     "description": "SUper Nitendo Game.",
