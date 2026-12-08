@@ -369,6 +369,218 @@
     checkForUpdate();
     setInterval(checkForUpdate, 30000); // Kollar efter uppdateringar var 30:e sekund
   })();
-</script> 
+</script>
+ <script>
+  (() => {
+    // 1. Skapa terminal-fönstret
+    const term = document.createElement('div');
+    term.id = 'secret-terminal';
+    term.style.cssText = `
+      display: none;
+      position: fixed;
+      inset: 10% 15%;
+      z-index: 10000;
+      background: rgba(4, 12, 6, 0.96);
+      color: #66ff66;
+      border: 2px solid #66ff66;
+      box-shadow: 0 0 25px rgba(102, 255, 102, 0.35);
+      font-family: "Courier New", monospace;
+      font-size: 14px;
+      padding: 16px;
+      flex-direction: column;
+    `;
+
+    term.innerHTML = `
+      <div style="display:flex; justify-content:space-between; border-bottom:1px solid #31583d; padding-bottom:8px; margin-bottom:10px;">
+        <strong>C:\\RETROEMU\\SYSTEM_TERMINAL.EXE</strong>
+        <button id="close-term-btn" type="button" style="background:none; border:1px solid #66ff66; color:#66ff66; cursor:pointer; font-family:inherit;">[X] STÄNG</button>
+      </div>
+      <div id="term-output" style="flex:1; overflow-y:auto; margin-bottom:10px; line-height:1.5;">
+        <div>RetroEmu OS v1.0 [System Terminal]</div>
+        <div>Skriv <strong>help</strong> för att se kommandon.</div><br>
+      </div>
+      <div style="display:flex; align-items:center; gap:8px;">
+        <span>C:\\&gt;</span>
+        <input id="term-input" type="text" autocomplete="off" spellcheck="false" style="
+          flex: 1;
+          background: transparent;
+          border: none;
+          outline: none;
+          color: #66ff66;
+          font-family: inherit;
+          font-size: 14px;
+        " placeholder="Skriv kommando här...">
+      </div>
+    `;
+
+    document.body.appendChild(term);
+
+    const output = term.querySelector('#term-output');
+    const input = term.querySelector('#term-input');
+    const closeBtn = term.querySelector('#close-term-btn');
+    const logoMark = document.querySelector('.mark');
+    const titleEl = document.querySelector('.brand h1');
+
+    let matrixInterval = null;
+    let matrixCanvas = null;
+    let expireTimeout = null;
+
+    function toggleTerminal() {
+      const isHidden = term.style.display === 'none';
+      term.style.display = isHidden ? 'flex' : 'none';
+      if (isHidden) input.focus();
+    }
+
+    function printLine(text, color = '#66ff66') {
+      const line = document.createElement('div');
+      line.style.color = color;
+      line.textContent = text;
+      output.appendChild(line);
+      output.scrollTop = output.scrollHeight;
+    }
+
+    // 2. Funktioner för 10-minuters Matrix-admin
+    function stopMatrixMode() {
+      clearInterval(matrixInterval);
+      clearTimeout(expireTimeout);
+      if (matrixCanvas) {
+        matrixCanvas.remove();
+        matrixCanvas = null;
+      }
+      document.body.classList.remove('matrix-active');
+      if (logoMark) logoMark.classList.remove('matrix-logo');
+      if (titleEl) titleEl.textContent = 'RetroEmu';
+      localStorage.removeItem('retroemu_matrix_until');
+    }
+
+    function startMatrixMode(durationMs) {
+      stopMatrixMode();
+
+      const expiresAt = Date.now() + durationMs;
+      localStorage.setItem('retroemu_matrix_until', expiresAt);
+
+      document.body.classList.add('matrix-active');
+      if (logoMark) logoMark.classList.add('matrix-logo');
+      if (titleEl) titleEl.innerHTML = 'RetroEmu <span class="matrix-badge">MATRIX</span>';
+
+      // Skapa fallande Matrix-bakgrund
+      matrixCanvas = document.createElement('canvas');
+      matrixCanvas.style.cssText = `
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        z-index: -1;
+        pointer-events: none;
+        background: #020804;
+      `;
+      document.body.appendChild(matrixCanvas);
+
+      const ctx = matrixCanvas.getContext('2d');
+      matrixCanvas.width = window.innerWidth;
+      matrixCanvas.height = window.innerHeight;
+
+      const chars = '01RETROEMUKATAKANAアイウエオカキクケコサシスセソ';
+      const fontSize = 14;
+      const columns = Math.floor(matrixCanvas.width / fontSize);
+      const drops = Array(columns).fill(1);
+
+      matrixInterval = setInterval(() => {
+        ctx.fillStyle = 'rgba(2, 8, 4, 0.08)';
+        ctx.fillRect(0, 0, matrixCanvas.width, matrixCanvas.height);
+        ctx.fillStyle = '#00ff41';
+        ctx.font = fontSize + 'px monospace';
+
+        for (let i = 0; i < drops.length; i++) {
+          const text = chars[Math.floor(Math.random() * chars.length)];
+          ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+          if (drops[i] * fontSize > matrixCanvas.height && Math.random() > 0.975) {
+            drops[i] = 0;
+          }
+          drops[i]++;
+        }
+      }, 45);
+
+      // Stäng av automatiskt efter 10 minuter
+      expireTimeout = setTimeout(() => {
+        stopMatrixMode();
+        printLine('Tiden har gått ut (10 min). Matrix-läge avslutat.', '#ff6666');
+      }, durationMs);
+    }
+
+    // Återuppta Matrix-läget om sidan laddas om innan 10 minuter gått
+    const savedExpiry = Number(localStorage.getItem('retroemu_matrix_until'));
+    if (savedExpiry && savedExpiry > Date.now()) {
+      startMatrixMode(savedExpiry - Date.now());
+    }
+
+    // 3. Öppna terminal med Ctrl + K eller 5 klick på R-loggan
+    document.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        toggleTerminal();
+      } else if (e.key === 'Escape' && term.style.display === 'flex') {
+        toggleTerminal();
+      }
+    });
+
+    let logoClicks = 0;
+    let clickTimer = null;
+    if (logoMark) {
+      logoMark.style.cursor = 'pointer';
+      logoMark.addEventListener('click', () => {
+        logoClicks++;
+        clearTimeout(clickTimer);
+        clickTimer = setTimeout(() => { logoClicks = 0; }, 1500);
+        if (logoClicks >= 5) {
+          logoClicks = 0;
+          toggleTerminal();
+        }
+      });
+    }
+
+    closeBtn.addEventListener('click', toggleTerminal);
+
+    // 4. Kommandon i terminalen
+    input.addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter') return;
+      const raw = input.value.trim();
+      const cmd = raw.toLowerCase();
+      input.value = '';
+      if (!raw) return;
+
+      printLine(`C:\\> ${raw}`, '#b2ffc7');
+
+      if (cmd === 'help') {
+        printLine('Tillgängliga kommandon:');
+        printLine('  admin   - Aktiverar Matrix-bakgrund & logga i 10 min');
+        printLine('  stop    - Stänger av Matrix-läget direkt');
+        printLine('  time    - Visar hur många minuter som återstår');
+        printLine('  clear   - Rensar skärmen');
+        printLine('  exit    - Stänger terminalen');
+      } else if (cmd === 'admin') {
+        startMatrixMode(10 * 60 * 1000);
+        printLine('Matrix-läge aktiverat i 10 minuter!', '#00ff41');
+      } else if (cmd === 'stop') {
+        stopMatrixMode();
+        printLine('Matrix-läge avstängt.', '#ff6666');
+      } else if (cmd === 'time') {
+        const exp = Number(localStorage.getItem('retroemu_matrix_until'));
+        if (exp && exp > Date.now()) {
+          const minsLeft = Math.ceil((exp - Date.now()) / 60000);
+          printLine(`Tid kvar: ca ${minsLeft} minut(er).`, '#00ff41');
+        } else {
+          printLine('Inget aktivt Matrix-läge just nu.');
+        }
+      } else if (cmd === 'clear') {
+        output.innerHTML = '';
+      } else if (cmd === 'exit') {
+        toggleTerminal();
+      } else {
+        printLine(`Okänt kommando: "${raw}". Skriv "help" för hjälp.`, '#ff6666');
+      }
+    });
+  })();
+</script>   
 </body>
 </html>
