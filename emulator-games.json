@@ -259,9 +259,9 @@
   }
    },
   {
-    "title": " (Genesis)",
-    "console": "segaMD",
-    "description": "Sega Genesis / Mega Drive game.",
-    "rom": "./rom/Street.snes"
+    "title": "Street Fighter Alpha 2 (SNES)",
+    "console": "snes",
+    "description": "SUper Nitendo Game.",
+    "rom": "./rom/Street Fighter Alpha 2.snes"
   }
 ]
