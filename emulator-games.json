@@ -268,5 +268,11 @@
       "console": "snes",
       "description": "Super Nitendo Game.",
       "rom": "./rom/Street Fighter II.snes"
+     },
+     {   
+       "title": "Star Fox 2 (SNES)",
+       "console": "snes",
+       "description": "Super Nitendo Game.",
+      "rom": "./rom/Star Fox 2.snes"
    }
   ]
