@@ -257,4 +257,11 @@
     "description": "Sega Genesis / Mega Drive game.",
     "rom": "./rom/Mortal Komba.gen"
   }
+   },
+  {
+    "title": " (Genesis)",
+    "console": "segaMD",
+    "description": "Sega Genesis / Mega Drive game.",
+    "rom": "./rom/Street.snes"
+  }
 ]
