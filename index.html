@@ -44,7 +44,7 @@
       "SecretCode3"
     ];
 
-    const password = prompt("Ange lösenord för att komma in på RetroEmu. Public pass retrop:");
+    const password = prompt("Ange lösenord för att komma in på RetroEmu. Public pass: retrop");
     if (!allowedPasswords.includes(password)) {
       document.documentElement.innerHTML = "<body style='background:#000; color:#66ff66; font-family:monospace; padding:20px;'><h1>Access Denied</h1><p>Fel lösenord. Ladda om sidan för att försöka igen.</p></body>";
       window.stop();
@@ -54,7 +54,7 @@
     <header>
       <div class="brand">
         <div class="mark" aria-hidden="true">R</div>
-        <div><h1>RetroEmu</h1><p class="tagline">A little corner for the games we grew up with.</p></div>
+        <div><h1>RetroEmu</h1><p class="tagline">A little corner for the games we grew up with and will always love.</p></div>
       </div>
       <nav id="site-navigation" aria-label="Main navigation">
         <a href="./games.html">Mini-games</a>
@@ -79,7 +79,7 @@
           </select>
           <label for="rom">Game file</label>
           <input id="rom" type="file" accept=".nes,.fds,.smc,.sfc,.gba,.nds,.gb,.gbc,.z64,.n64,.v64,.u1,.ndd,.cue,.iso,.img,.chd">
-          <p class="help-text">Please use game files you have permission to play.</p>
+          <p class="help-text">Please use game files you have downlowded.</p>
           <div id="psx-bios-control" hidden>
             <label for="psx-bios">Your PlayStation BIOS (.bin)</label>
             <input id="psx-bios" type="file" accept=".bin">
