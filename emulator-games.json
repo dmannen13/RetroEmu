@@ -258,9 +258,9 @@
     "rom": "./rom/Mortal Komba.gen"
    },
    {
-    "title": "Street Fighter Alpha 2 (SNES)",
-    "console": "snes",
-    "description": "SUper Nitendo Game.",
-    "rom": "./rom/Street Fighter Alpha 2.snes"
+     "title": "Street Fighter Alpha 2 (SNES)",
+     "console": "snes",
+     "description": "Super Nitendo Game.",
+     "rom": "./rom/Street Fighter Alpha 2.snes"
    }
   ]
