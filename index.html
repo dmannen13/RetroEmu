@@ -34,9 +34,8 @@
     @keyframes insert-disk { 0% { transform: translateY(0) rotate(-7deg); } 48% { transform: translateY(167px) rotate(0); } 70% { transform: translateY(167px); } 100% { transform: translateY(225px) scale(.9); opacity: 0; } }
     @media (prefers-reduced-motion: reduce) { .disk { animation-duration: .01ms; } .disk-scene, .boot-message { transition-duration: .01ms; } }
     @media (max-width: 760px) { .layout { grid-template-columns: 1fr; } }
-        @media (max-width: 760px) { .layout { grid-template-columns: 1fr; } }
-
-    /* === DEL 1: KLISTRA IN DETTA PRECIS OVANFÖR </style> === */
+        @media (max-width: 760px) { .layout { grid-template-columns: 1fr; } }   
+   </style> 
     .mark.admin-logo {
       position: relative;
       overflow: hidden;
@@ -107,15 +106,16 @@
 </head>
   </body>
   <body>
-  <!-- === DEL 2: KLISTRA IN DETTA DIREKT UNDER <body> === -->
+  <body>
   <script>
     const passwords = {
-      "Retrop": "basic",   // Vanligt lösenord (får vanlig logga)
-      "grippyboi": "basic",   // Vanligt lösenord (får vanlig logga)
-      "Admin1": "vip"    // Ditt admin-lösenord (får glänsande guldlogga)
+      "Retrop": "basic",
+      "grippyboi": "basic",
+      "Admin": "vip"
     };
 
-    const password = prompt("Ange lösenord för att komma in på RetroEmu:");
+    const input = prompt("Ange lösenord för att komma in på RetroEmu:");
+    const password = input ? input.trim() : "";
     const accessLevel = passwords[password];
 
     if (!accessLevel) {
@@ -123,19 +123,16 @@
       window.stop();
     } else if (accessLevel === "vip") {
       document.addEventListener("DOMContentLoaded", () => {
-        // Visar allt som eventuellt har class="vip-only"
         document.querySelectorAll(".vip-only").forEach(el => {
           el.style.display = "block";
         });
 
-        // Gör om R-rutan till den animerade guldloggan
         const logoMark = document.querySelector(".mark");
         if (logoMark) {
           logoMark.classList.add("admin-logo");
           logoMark.textContent = "R★";
         }
 
-        // Lägger till den glänsande ADMIN-brickan bredvid RetroEmu
         const titleEl = document.querySelector(".brand h1");
         if (titleEl) {
           titleEl.innerHTML = 'RetroEmu <span class="admin-badge">ADMIN</span>';
@@ -143,8 +140,9 @@
       });
     }
   </script>
-  <!-- === SLUT PÅ DEL 2 === -->
 
+  <div class="computer">
+  <!-- === SLUT PÅ DEL 2 === -->
   <div class="computer">
     <header>
       <div class="brand">
