@@ -181,7 +181,7 @@
   },
   {
     "title": "Mario Kart DS (Nintendo DS)",
-    "console": "ds",
+    "console": "nds",
     "description": "Nintendo DS game.",
     "rom": "./rom/Mario Kart DS.ds"
   },
@@ -256,29 +256,29 @@
     "console": "segaMD",
     "description": "Sega Genesis / Mega Drive game.",
     "rom": "./rom/Mortal Komba.gen"
-   },
-   {
-     "title": "Street Fighter Alpha 2 (SNES)",
-     "console": "snes",
-     "description": "Super Nitendo Game.",
-     "rom": "./rom/Street Fighter Alpha 2 .snes"
-    },
-    {   
-      "title": "Street Fighter II (SNES)",
-      "console": "snes",
-      "description": "Super Nitendo Game.",
-      "rom": "./rom/Street Fighter II.snes"
-    },
-    {   
-      "title": "New Super Mario Bros.ds (DS)",
-      "console": "ds",
-      "description": "ds Game.",
-      "rom": "./rom/New Super Mario Bros.ds"
-     },
-     {   
-       "title": "Star Fox 2 (SNES)",
-       "console": "snes",
-       "description": "Super Nitendo Game.",
-      "rom": "./rom/Star Fox 2.snes"
-   }
-  ]
+  },
+  {
+    "title": "Street Fighter Alpha 2 (SNES)",
+    "console": "snes",
+    "description": "Super Nitendo Game.",
+    "rom": "./rom/Street Fighter Alpha 2 .snes"
+  },
+  {
+    "title": "Street Fighter II (SNES)",
+    "console": "snes",
+    "description": "Super Nitendo Game.",
+    "rom": "./rom/Street Fighter II.snes"
+  },
+  {
+    "title": "New Super Mario Bros.ds (DS)",
+    "console": "nds",
+    "description": "ds Game.",
+    "rom": "./rom/New Super Mario Bros.ds"
+  },
+  {
+    "title": "Star Fox 2 (SNES)",
+    "console": "snes",
+    "description": "Super Nitendo Game.",
+    "rom": "./rom/Star Fox 2.snes"
+  }
+]
