@@ -268,7 +268,7 @@
       "console": "snes",
       "description": "Super Nitendo Game.",
       "rom": "./rom/Street Fighter II.snes"
-      },
+    },
     {   
       "title": "New Super Mario Bros.ds (DS)",
       "console": "ds",
