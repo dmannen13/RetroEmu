@@ -303,6 +303,198 @@
           searchResults.textContent = 'Game list unavailable';
         });
     })();
+    </script>
+  <script>
+(() => {
+  const term = document.createElement('div');
+  term.id = 'secret-terminal';
+  term.style.cssText = 'display:none;position:fixed;inset:10% 15%;z-index:10000;background:rgba(4,12,6,.96);color:#66ff66;border:2px solid #66ff66;box-shadow:0 0 25px rgba(102,255,102,.35);font-family:"Courier New",monospace;font-size:14px;padding:16px;flex-direction:column;';
+  term.innerHTML = `<div style="display:flex;justify-content:space-between;border-bottom:1px solid #31583d;padding-bottom:8px;margin-bottom:10px;"><strong>C:\\RETROEMU\\SYSTEM_TERMINAL.EXE</strong><button id="close-term-btn" type="button" style="background:none;border:1px solid #66ff66;color:#66ff66;cursor:pointer;font-family:inherit;">[X] STÄNG</button></div><div id="term-output" style="flex:1;overflow-y:auto;margin-bottom:10px;line-height:1.5;"><div>RetroEmu OS v1.0 [System Terminal]</div><div>Skriv <strong>help</strong> för att se kommandon.</div><br></div><div style="display:flex;align-items:center;gap:8px;"><span>C:\\&gt;</span><input id="term-input" type="text" autocomplete="off" spellcheck="false" style="flex:1;background:transparent;border:none;outline:none;color:#66ff66;font-family:inherit;font-size:14px;" placeholder="Skriv kommando här..."></div>`;
+  document.body.appendChild(term);
+
+  const output = term.querySelector('#term-output'), input = term.querySelector('#term-input'), closeBtn = term.querySelector('#close-term-btn');
+  const logoMark = document.querySelector('.mark'), titleEl = document.querySelector('.brand h1');
+  let bgAnim = null, bgCanvas = null, expireTimeout = null;
+
+  const toggleTerminal = () => {
+    const show = term.style.display === 'none';
+    term.style.display = show ? 'flex' : 'none';
+    if (show) input.focus();
+  };
+
+  const printLine = (text, color = '#66ff66') => {
+    const line = document.createElement('div');
+    line.style.color = color;
+    line.textContent = text;
+    output.appendChild(line);
+    output.scrollTop = output.scrollHeight;
+  };
+
+  function stopThemeMode() {
+    cancelAnimationFrame(bgAnim);
+    clearInterval(bgAnim);
+    clearTimeout(expireTimeout);
+    if (bgCanvas) { bgCanvas.remove(); bgCanvas = null; }
+    document.body.classList.remove('theme-active');
+    if (logoMark) logoMark.classList.remove('matrix-logo', 'atari-logo');
+    if (titleEl) titleEl.textContent = 'RetroEmu';
+    localStorage.removeItem('retroemu_theme_data');
+  }
+
+  function startThemeMode(mode, durationMs) {
+    stopThemeMode();
+    localStorage.setItem('retroemu_theme_data', JSON.stringify({ mode, expiresAt: Date.now() + durationMs }));
+    document.body.classList.add('theme-active');
+
+    bgCanvas = document.createElement('canvas');
+    bgCanvas.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;';
+    document.body.appendChild(bgCanvas);
+    const ctx = bgCanvas.getContext('2d', { alpha: false });
+
+    if (mode === 'matrix') {
+      if (logoMark) logoMark.classList.add('matrix-logo');
+      if (titleEl) titleEl.innerHTML = 'RetroEmu <span class="matrix-badge">MATRIX</span>';
+      bgCanvas.width = window.innerWidth;
+      bgCanvas.height = window.innerHeight;
+      const chars = '01RETROEMUKATAKANAアイウエオカキクケコサシスセソ', fontSize = 14;
+      const drops = Array(Math.floor(bgCanvas.width / fontSize)).fill(1);
+      bgAnim = setInterval(() => {
+        ctx.fillStyle = 'rgba(2,8,4,.1)';
+        ctx.fillRect(0, 0, bgCanvas.width, bgCanvas.height);
+        ctx.fillStyle = '#00ff41';
+        ctx.font = fontSize + 'px monospace';
+        drops.forEach((y, i) => {
+          ctx.fillText(chars[Math.floor(Math.random() * chars.length)], i * fontSize, y * fontSize);
+          drops[i] = (y * fontSize > bgCanvas.height && Math.random() > 0.975) ? 0 : y + 1;
+        });
+      }, 45);
+    } else if (mode === 'atari') {
+      if (logoMark) logoMark.classList.add('atari-logo');
+      if (titleEl) titleEl.innerHTML = 'RetroEmu <span class="atari-badge">ATARI 2600</span>';
+
+      const w = bgCanvas.width = Math.floor(window.innerWidth * 0.5);
+      const h = bgCanvas.height = Math.floor(window.innerHeight * 0.5);
+      const horizon = h * 0.52;
+
+      const sky = ctx.createLinearGradient(0, 0, 0, horizon);
+      sky.addColorStop(0, '#070112'); sky.addColorStop(0.6, '#240536'); sky.addColorStop(1, '#5e0b38');
+
+      const sunR = Math.min(w, h) * 0.18;
+      const sunG = ctx.createLinearGradient(0, horizon - sunR * 1.5, 0, horizon);
+      sunG.addColorStop(0, '#fff200'); sunG.addColorStop(0.45, '#ff7700'); sunG.addColorStop(1, '#ff0055');
+
+      const groundG = ctx.createLinearGradient(0, horizon, 0, h);
+      groundG.addColorStop(0, '#1a032b'); groundG.addColorStop(1, '#080112');
+
+      const stars = Array.from({ length: 50 }, () => ({ x: Math.random() * w, y: Math.random() * horizon * 0.85, s: Math.random() * 1.5 + 0.5, p: Math.random() * 6.28 }));
+      let offset = 0, tick = 0;
+
+      function drawAtari() {
+        tick += 0.05;
+        ctx.fillStyle = sky;
+        ctx.fillRect(0, 0, w, horizon);
+
+        ctx.fillStyle = '#fff0c8';
+        for (let i = 0; i < stars.length; i++) {
+          const st = stars[i];
+          ctx.globalAlpha = 0.3 + Math.abs(Math.sin(tick + st.p)) * 0.7;
+          ctx.fillRect(st.x, st.y, st.s, st.s);
+        }
+        ctx.globalAlpha = 1;
+
+        ctx.fillStyle = 'rgba(255, 85, 0, 0.22)';
+        ctx.beginPath(); ctx.arc(w / 2, horizon - sunR * 0.25, sunR * 1.25, Math.PI, 0); ctx.fill();
+
+        ctx.fillStyle = sunG;
+        ctx.beginPath(); ctx.arc(w / 2, horizon - sunR * 0.25, sunR, Math.PI, 0); ctx.fill();
+
+        ctx.fillStyle = '#38072b';
+        for (let y = 4; y < sunR; y += 7) ctx.fillRect(w / 2 - sunR, horizon - y, sunR * 2, (y / sunR) * 2.5);
+
+        ctx.fillStyle = '#0e021c';
+        ctx.beginPath(); ctx.moveTo(0, horizon);
+        for (let i = 0; i <= 10; i++) {
+          const mx = (w / 10) * i;
+          const mh = 15 + Math.abs(Math.sin(i * 1.7)) * 45;
+          ctx.lineTo(mx, horizon - mh);
+        }
+        ctx.lineTo(w, horizon); ctx.closePath(); ctx.fill();
+
+        ctx.fillStyle = groundG;
+        ctx.fillRect(0, horizon, w, h - horizon);
+
+        ctx.strokeStyle = '#ff55aa'; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(0, horizon); ctx.lineTo(w, horizon); ctx.stroke();
+
+        ctx.strokeStyle = '#ff7b00'; ctx.lineWidth = 1;
+        ctx.beginPath();
+        for (let x = -w; x <= w * 2; x += 35) {
+          ctx.moveTo(w / 2 + (x - w / 2) * 0.14, horizon);
+          ctx.lineTo(x, h);
+        }
+        offset = (offset + 0.8) % 14;
+        for (let y = horizon + offset; y < h; y += 14) {
+          ctx.moveTo(0, y);
+          ctx.lineTo(w, y);
+        }
+        ctx.stroke();
+
+        bgAnim = requestAnimationFrame(drawAtari);
+      }
+      drawAtari();
+    }
+
+    expireTimeout = setTimeout(() => { stopThemeMode(); printLine('Tiden har gått ut (10 min). Standardläge återställt.', '#ff6666'); }, durationMs);
+  }
+
+  try {
+    const saved = JSON.parse(localStorage.getItem('retroemu_theme_data'));
+    if (saved && saved.expiresAt > Date.now()) startThemeMode(saved.mode, saved.expiresAt - Date.now());
+  } catch (e) {}
+
+  window.addEventListener('keydown', e => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); toggleTerminal(); }
+    else if (e.key === 'Escape' && term.style.display === 'flex') toggleTerminal();
+  }, true);
+
+  let logoClicks = 0, clickTimer = null;
+  if (logoMark) {
+    logoMark.style.cursor = 'pointer';
+    logoMark.addEventListener('click', () => {
+      logoClicks++; clearTimeout(clickTimer); clickTimer = setTimeout(() => logoClicks = 0, 1500);
+      if (logoClicks >= 5) { logoClicks = 0; toggleTerminal(); }
+    });
+  }
+
+  closeBtn.addEventListener('click', toggleTerminal);
+
+  input.addEventListener('keydown', e => {
+    if (e.key !== 'Enter') return;
+    const raw = input.value.trim(), cmd = raw.toLowerCase();
+    input.value = '';
+    if (!raw) return;
+    printLine(`C:\\> ${raw}`, '#b2ffc7');
+
+    if (cmd === 'help') {
+      printLine('Kommandon: neo99 (Matrix 10m), atari (Atari 10m), stop, time, clear, exit');
+    } else if (cmd === 'neo99') {
+      startThemeMode('matrix', 600000); printLine('Matrix-läge (neo99) aktiverat i 10 minuter!', '#00ff41');
+    } else if (cmd === 'atari') {
+      startThemeMode('atari', 600000); printLine('Atari 2600-läge aktiverat i 10 minuter!', '#ff8800');
+    } else if (cmd === 'stop') {
+      stopThemeMode(); printLine('Temat har stängts av.', '#ff6666');
+    } else if (cmd === 'time') {
+      const saved = JSON.parse(localStorage.getItem('retroemu_theme_data') || 'null');
+      printLine(saved && saved.expiresAt > Date.now() ? `Aktivt: ${saved.mode.toUpperCase()} (${Math.ceil((saved.expiresAt - Date.now()) / 60000)} min kvar).` : 'Inget aktivt tema.');
+    } else if (cmd === 'clear') {
+      output.innerHTML = '';
+    } else if (cmd === 'exit') {
+      toggleTerminal();
+    } else {
+      printLine(`Okänt kommando: "${raw}". Skriv "help" för hjälp.`, '#ff6666');
+    }
+  });
+})();
   </script>
 </body>
 </html>
