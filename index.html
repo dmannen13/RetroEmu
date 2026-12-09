@@ -353,76 +353,6 @@
   </script>
   <script>
   (() => {
-    let currentVersion = null;
-    let bannerShown = false;
-
-    function showUpdateBanner() {
-      if (bannerShown) return;
-      bannerShown = true;
-
-      const banner = document.createElement('div');
-      banner.style.cssText = `
-        position: fixed;
-        bottom: 16px;
-        right: 16px;
-        z-index: 9999;
-        background: #071109;
-        color: #72ed94;
-        border: 2px solid #72ed94;
-        padding: 12px 16px;
-        font-family: "Courier New", monospace;
-        font-size: 13px;
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.85);
-        display: flex;
-        align-items: center;
-        gap: 12px;
-      `;
-
-      banner.innerHTML = `
-        <span>● Ny uppdatering tillgänglig!</span>
-        <button id="reload-update-btn" type="button" style="
-          background: #72ed94;
-          color: #071109;
-          border: none;
-          padding: 5px 10px;
-          font-family: inherit;
-          font-weight: bold;
-          cursor: pointer;
-        ">Uppdatera nu</button>
-      `;
-
-      document.body.appendChild(banner);
-      document.querySelector('#reload-update-btn').addEventListener('click', () => {
-        window.location.reload();
-      });
-    }
-
-    async function checkForUpdate() {
-      try {
-        const response = await fetch(window.location.href, {
-          method: 'HEAD',
-          cache: 'no-store'
-        });
-
-        const latestVersion = response.headers.get('etag') || response.headers.get('last-modified');
-        if (!latestVersion) return;
-
-        if (currentVersion === null) {
-          currentVersion = latestVersion;
-        } else if (currentVersion !== latestVersion) {
-          showUpdateBanner();
-        }
-      } catch (err) {
-        // Ignorera tillfälliga nätverksfel
-      }
-    }
-
-    checkForUpdate();
-    setInterval(checkForUpdate, 30000); // Kollar efter uppdateringar var 30:e sekund
-  })();
-</script>
- <script>
-  (() => {
     const term = document.createElement('div');
     term.id = 'secret-terminal';
     term.style.cssText = `
@@ -489,7 +419,6 @@
       output.scrollTop = output.scrollHeight;
     }
 
-    // Stänger av aktivt tema (Matrix eller Atari)
     function stopThemeMode() {
       clearInterval(bgInterval);
       clearTimeout(expireTimeout);
@@ -503,7 +432,6 @@
       localStorage.removeItem('retroemu_theme_data');
     }
 
-    // Startar antingen 'matrix' eller 'atari' i vald tid
     function startThemeMode(mode, durationMs) {
       stopThemeMode();
 
@@ -564,14 +492,12 @@
           const h = bgCanvas.height;
           const horizon = h * 0.52;
 
-          // Mörk lila-orange himmel
           const sky = ctx.createLinearGradient(0, 0, 0, horizon);
           sky.addColorStop(0, '#0d0214');
           sky.addColorStop(1, '#3b0a2a');
           ctx.fillStyle = sky;
           ctx.fillRect(0, 0, w, horizon);
 
-          // Klassisk randig 80-tals Atari-sol
           const sunRadius = Math.min(w, h) * 0.16;
           const sunGrad = ctx.createLinearGradient(0, horizon - sunRadius * 1.6, 0, horizon);
           sunGrad.addColorStop(0, '#ffe600');
@@ -582,20 +508,17 @@
           ctx.arc(w / 2, horizon - sunRadius * 0.35, sunRadius, Math.PI, 0);
           ctx.fill();
 
-          // Svarta ränder genom solen
           ctx.fillStyle = '#29071e';
           for (let y = 0; y < sunRadius; y += 14) {
             ctx.fillRect(w / 2 - sunRadius, horizon - y, sunRadius * 2, y * 0.14);
           }
 
-          // Mark med rullande neonrutnät
           ctx.fillStyle = '#14031f';
           ctx.fillRect(0, horizon, w, h - horizon);
 
           ctx.strokeStyle = '#ff6a00';
           ctx.lineWidth = 1.5;
 
-          // Vertikala perspektivlinjer
           for (let x = -w; x <= w * 2; x += 70) {
             ctx.beginPath();
             ctx.moveTo(w / 2 + (x - w / 2) * 0.15, horizon);
@@ -603,7 +526,6 @@
             ctx.stroke();
           }
 
-          // Horisontella rullande linjer
           offset = (offset + 1.5) % 30;
           for (let y = horizon + offset; y < h; y += 30) {
             ctx.beginPath();
@@ -620,7 +542,6 @@
       }, durationMs);
     }
 
-    // Återuppta sparat tema vid omladdning om tiden inte gått ut
     try {
       const saved = JSON.parse(localStorage.getItem('retroemu_theme_data'));
       if (saved && saved.expiresAt > Date.now()) {
@@ -628,15 +549,14 @@
       }
     } catch (e) {}
 
-    // Öppna terminal med Ctrl + K eller 5 klick på R-loggan
-    document.addEventListener('keydown', (e) => {
+    window.addEventListener('keydown', (e) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
         toggleTerminal();
       } else if (e.key === 'Escape' && term.style.display === 'flex') {
         toggleTerminal();
       }
-    });
+    }, true);
 
     let logoClicks = 0;
     let clickTimer = null;
@@ -655,7 +575,6 @@
 
     closeBtn.addEventListener('click', toggleTerminal);
 
-    // Kommandon i terminalen
     input.addEventListener('keydown', (e) => {
       if (e.key !== 'Enter') return;
       const raw = input.value.trim();
@@ -697,6 +616,12 @@
       } else if (cmd === 'clear') {
         output.innerHTML = '';
       } else if (cmd === 'exit') {
-        toggleTerminal();   
+        toggleTerminal();
+      } else {
+        printLine(`Okänt kommando: "${raw}". Skriv "help" för hjälp.`, '#ff6666');
+      }
+    });
+  })();
+</script>
 </body>
 </html>
