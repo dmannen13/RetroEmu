@@ -352,7 +352,7 @@
       });
     })();
   </script>
-  <script>
+ <script>
 (() => {
   const term = document.createElement('div');
   term.id = 'secret-terminal';
@@ -420,7 +420,6 @@
       if (logoMark) logoMark.classList.add('atari-logo');
       if (titleEl) titleEl.innerHTML = 'RetroEmu <span class="atari-badge">ATARI 2600</span>';
 
-      // Halv intern upplösning (0.5x) ger äkta retro-känsla och 4x högre FPS!
       const w = bgCanvas.width = Math.floor(window.innerWidth * 0.5);
       const h = bgCanvas.height = Math.floor(window.innerHeight * 0.5);
       const horizon = h * 0.52;
@@ -436,6 +435,8 @@
       groundG.addColorStop(0, '#1a032b'); groundG.addColorStop(1, '#080112');
 
       const stars = Array.from({ length: 50 }, () => ({ x: Math.random() * w, y: Math.random() * horizon * 0.85, s: Math.random() * 1.5 + 0.5, p: Math.random() * 6.28 }));
+      const peaks = [0, 0.12, 0.25, 0.38, 0.5, 0.63, 0.77, 0.9, 1];
+      const heights =;
       let offset = 0, tick = 0;
 
       function drawAtari() {
@@ -451,7 +452,6 @@
         }
         ctx.globalAlpha = 1;
 
-        // Glöd-aura utan laggande shadowBlur
         ctx.fillStyle = 'rgba(255, 85, 0, 0.22)';
         ctx.beginPath(); ctx.arc(w / 2, horizon - sunR * 0.25, sunR * 1.25, Math.PI, 0); ctx.fill();
 
@@ -463,7 +463,6 @@
 
         ctx.fillStyle = '#0e021c';
         ctx.beginPath(); ctx.moveTo(0, horizon);
-        const peaks = [0, .12, .25, .38, .5, .63, .77, .9, 1], heights =;
         for (let i = 0; i < peaks.length; i++) ctx.lineTo(w * peaks[i], horizon - heights[i]);
         ctx.lineTo(w, horizon); ctx.closePath(); ctx.fill();
 
@@ -542,6 +541,6 @@
     }
   });
 })();
-</script>
+</script>   
 </body>
 </html>
