@@ -362,7 +362,7 @@
 
   const output = term.querySelector('#term-output'), input = term.querySelector('#term-input'), closeBtn = term.querySelector('#close-term-btn');
   const logoMark = document.querySelector('.mark'), titleEl = document.querySelector('.brand h1');
-  let bgInterval = null, bgCanvas = null, expireTimeout = null;
+  let bgAnim = null, bgCanvas = null, expireTimeout = null;
 
   const toggleTerminal = () => {
     const show = term.style.display === 'none';
@@ -379,7 +379,8 @@
   };
 
   function stopThemeMode() {
-    clearInterval(bgInterval);
+    cancelAnimationFrame(bgAnim);
+    clearInterval(bgAnim);
     clearTimeout(expireTimeout);
     if (bgCanvas) { bgCanvas.remove(); bgCanvas = null; }
     document.body.classList.remove('theme-active');
@@ -396,18 +397,17 @@
     bgCanvas = document.createElement('canvas');
     bgCanvas.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;';
     document.body.appendChild(bgCanvas);
-    const ctx = bgCanvas.getContext('2d');
-    bgCanvas.width = window.innerWidth;
-    bgCanvas.height = window.innerHeight;
+    const ctx = bgCanvas.getContext('2d', { alpha: false });
 
     if (mode === 'matrix') {
       if (logoMark) logoMark.classList.add('matrix-logo');
       if (titleEl) titleEl.innerHTML = 'RetroEmu <span class="matrix-badge">MATRIX</span>';
-      bgCanvas.style.background = '#020804';
+      bgCanvas.width = window.innerWidth;
+      bgCanvas.height = window.innerHeight;
       const chars = '01RETROEMUKATAKANAアイウエオカキクケコサシスセソ', fontSize = 14;
       const drops = Array(Math.floor(bgCanvas.width / fontSize)).fill(1);
-      bgInterval = setInterval(() => {
-        ctx.fillStyle = 'rgba(2,8,4,.08)';
+      bgAnim = setInterval(() => {
+        ctx.fillStyle = 'rgba(2,8,4,.1)';
         ctx.fillRect(0, 0, bgCanvas.width, bgCanvas.height);
         ctx.fillStyle = '#00ff41';
         ctx.font = fontSize + 'px monospace';
@@ -419,47 +419,76 @@
     } else if (mode === 'atari') {
       if (logoMark) logoMark.classList.add('atari-logo');
       if (titleEl) titleEl.innerHTML = 'RetroEmu <span class="atari-badge">ATARI 2600</span>';
-      bgCanvas.style.background = '#090112';
-      const stars = Array.from({ length: 70 }, () => ({ x: Math.random() * bgCanvas.width, y: Math.random() * bgCanvas.height * 0.5, size: Math.random() * 2 + 0.5, phase: Math.random() * 6.28 }));
+
+      // Halv intern upplösning (0.5x) ger äkta retro-känsla och 4x högre FPS!
+      const w = bgCanvas.width = Math.floor(window.innerWidth * 0.5);
+      const h = bgCanvas.height = Math.floor(window.innerHeight * 0.5);
+      const horizon = h * 0.52;
+
+      const sky = ctx.createLinearGradient(0, 0, 0, horizon);
+      sky.addColorStop(0, '#070112'); sky.addColorStop(0.6, '#240536'); sky.addColorStop(1, '#5e0b38');
+
+      const sunR = Math.min(w, h) * 0.18;
+      const sunG = ctx.createLinearGradient(0, horizon - sunR * 1.5, 0, horizon);
+      sunG.addColorStop(0, '#fff200'); sunG.addColorStop(0.45, '#ff7700'); sunG.addColorStop(1, '#ff0055');
+
+      const groundG = ctx.createLinearGradient(0, horizon, 0, h);
+      groundG.addColorStop(0, '#1a032b'); groundG.addColorStop(1, '#080112');
+
+      const stars = Array.from({ length: 50 }, () => ({ x: Math.random() * w, y: Math.random() * horizon * 0.85, s: Math.random() * 1.5 + 0.5, p: Math.random() * 6.28 }));
       let offset = 0, tick = 0;
-      bgInterval = setInterval(() => {
-        tick += 0.08;
-        const w = bgCanvas.width, h = bgCanvas.height, horizon = h * 0.52;
-        const sky = ctx.createLinearGradient(0, 0, 0, horizon);
-        sky.addColorStop(0, '#070112'); sky.addColorStop(0.6, '#240536'); sky.addColorStop(1, '#5e0b38');
-        ctx.fillStyle = sky; ctx.fillRect(0, 0, w, horizon);
 
-        stars.forEach(s => {
-          ctx.fillStyle = `rgba(255,240,200,${0.35 + Math.abs(Math.sin(tick + s.phase)) * 0.65})`;
-          ctx.fillRect(s.x, s.y, s.size, s.size);
-        });
+      function drawAtari() {
+        tick += 0.05;
+        ctx.fillStyle = sky;
+        ctx.fillRect(0, 0, w, horizon);
 
-        const sunR = Math.min(w, h) * 0.17;
-        ctx.save(); ctx.shadowColor = '#ff5500'; ctx.shadowBlur = 35;
-        const sunG = ctx.createLinearGradient(0, horizon - sunR * 1.5, 0, horizon);
-        sunG.addColorStop(0, '#fff200'); sunG.addColorStop(0.45, '#ff7700'); sunG.addColorStop(1, '#ff0055');
-        ctx.fillStyle = sunG; ctx.beginPath(); ctx.arc(w / 2, horizon - sunR * 0.25, sunR, Math.PI, 0); ctx.fill(); ctx.restore();
+        ctx.fillStyle = '#fff0c8';
+        for (let i = 0; i < stars.length; i++) {
+          const st = stars[i];
+          ctx.globalAlpha = 0.3 + Math.abs(Math.sin(tick + st.p)) * 0.7;
+          ctx.fillRect(st.x, st.y, st.s, st.s);
+        }
+        ctx.globalAlpha = 1;
+
+        // Glöd-aura utan laggande shadowBlur
+        ctx.fillStyle = 'rgba(255, 85, 0, 0.22)';
+        ctx.beginPath(); ctx.arc(w / 2, horizon - sunR * 0.25, sunR * 1.25, Math.PI, 0); ctx.fill();
+
+        ctx.fillStyle = sunG;
+        ctx.beginPath(); ctx.arc(w / 2, horizon - sunR * 0.25, sunR, Math.PI, 0); ctx.fill();
 
         ctx.fillStyle = '#38072b';
-        for (let y = 6; y < sunR; y += 13) ctx.fillRect(w / 2 - sunR, horizon - y, sunR * 2, (y / sunR) * 4.5);
+        for (let y = 4; y < sunR; y += 7) ctx.fillRect(w / 2 - sunR, horizon - y, sunR * 2, (y / sunR) * 2.5);
 
-        ctx.fillStyle = '#0e021c'; ctx.beginPath(); ctx.moveTo(0, horizon);
-        [0, .12, .25, .38, .5, .63, .77, .9, 1].forEach((p, idx) => ctx.lineTo(w * p, horizon - [25, 65, 35, 85, 40, 95, 50, 75, 30][idx]));
+        ctx.fillStyle = '#0e021c';
+        ctx.beginPath(); ctx.moveTo(0, horizon);
+        const peaks = [0, .12, .25, .38, .5, .63, .77, .9, 1], heights =;
+        for (let i = 0; i < peaks.length; i++) ctx.lineTo(w * peaks[i], horizon - heights[i]);
         ctx.lineTo(w, horizon); ctx.closePath(); ctx.fill();
 
-        const groundG = ctx.createLinearGradient(0, horizon, 0, h);
-        groundG.addColorStop(0, '#1a032b'); groundG.addColorStop(1, '#080112');
-        ctx.fillStyle = groundG; ctx.fillRect(0, horizon, w, h - horizon);
+        ctx.fillStyle = groundG;
+        ctx.fillRect(0, horizon, w, h - horizon);
 
-        ctx.save(); ctx.shadowColor = '#ff007f'; ctx.shadowBlur = 15; ctx.strokeStyle = '#ff55aa'; ctx.lineWidth = 2.5;
+        ctx.strokeStyle = '#ff55aa'; ctx.lineWidth = 1.5;
         ctx.beginPath(); ctx.moveTo(0, horizon); ctx.lineTo(w, horizon); ctx.stroke();
 
-        ctx.shadowColor = '#ff6a00'; ctx.shadowBlur = 8; ctx.strokeStyle = '#ff7b00'; ctx.lineWidth = 1.5;
-        for (let x = -w; x <= w * 2; x += 65) { ctx.beginPath(); ctx.moveTo(w / 2 + (x - w / 2) * 0.14, horizon); ctx.lineTo(x, h); ctx.stroke(); }
-        offset = (offset + 2) % 28;
-        for (let y = horizon + offset; y < h; y += 28) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
-        ctx.restore();
-      }, 35);
+        ctx.strokeStyle = '#ff7b00'; ctx.lineWidth = 1;
+        ctx.beginPath();
+        for (let x = -w; x <= w * 2; x += 35) {
+          ctx.moveTo(w / 2 + (x - w / 2) * 0.14, horizon);
+          ctx.lineTo(x, h);
+        }
+        offset = (offset + 0.8) % 14;
+        for (let y = horizon + offset; y < h; y += 14) {
+          ctx.moveTo(0, y);
+          ctx.lineTo(w, y);
+        }
+        ctx.stroke();
+
+        bgAnim = requestAnimationFrame(drawAtari);
+      }
+      drawAtari();
     }
 
     expireTimeout = setTimeout(() => { stopThemeMode(); printLine('Tiden har gått ut (10 min). Standardläge återställt.', '#ff6666'); }, durationMs);
