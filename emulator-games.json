@@ -270,10 +270,16 @@
     "rom": "./rom/Street Fighter II.snes"
   },
   {
-    "title": "New Super Mario Bros.ds (DS)",
+    "title": "New Super Mario Bros (DS)",
     "console": "nds",
     "description": "ds Game.",
     "rom": "./rom/New Super Mario Bros.ds"
+   },
+  {
+    "title": "Mario Kart ds (DS)",
+    "console": "nds",
+    "description": "ds Game.",
+    "rom": "./rom/Mario Kart DS.ds"
   },
   {
     "title": "Star Fox 2 (SNES)",
