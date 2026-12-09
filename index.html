@@ -99,6 +99,57 @@
         animation: none;
       }
     }
+     .mark.matrix-logo {
+      background: #020a04 !important;
+      color: #00ff41 !important;
+      border: 2px solid #00ff41 !important;
+      box-shadow: 0 0 15px rgba(0, 255, 65, 0.85), inset 0 0 8px rgba(0, 255, 65, 0.5) !important;
+      text-shadow: 0 0 6px #00ff41 !important;
+      font-family: "Courier New", monospace !important;
+      font-weight: bold;
+    }
+
+    .matrix-badge {
+      display: inline-block;
+      margin-left: 8px;
+      padding: 2px 6px;
+      font-size: 11px;
+      font-weight: bold;
+      letter-spacing: 0.08em;
+      color: #020a04;
+      background: #00ff41;
+      border: 1px solid #b2ffc7;
+      box-shadow: 0 0 10px rgba(0, 255, 65, 0.8);
+      vertical-align: middle;
+    }
+
+    /* Atari-stil (70/80-tals orange, röd och guld) */
+    .mark.atari-logo {
+      background: linear-gradient(180deg, #ff2a00 0%, #ff8800 50%, #ffd000 100%) !important;
+      color: #1a0500 !important;
+      border: 2px solid #ffe680 !important;
+      box-shadow: 0 0 15px rgba(255, 110, 0, 0.9) !important;
+      font-weight: bold;
+    }
+
+    .atari-badge {
+      display: inline-block;
+      margin-left: 8px;
+      padding: 2px 6px;
+      font-size: 11px;
+      font-weight: bold;
+      letter-spacing: 0.08em;
+      color: #fff;
+      background: linear-gradient(90deg, #e62e00, #ff8800);
+      border: 1px solid #ffd000;
+      box-shadow: 0 0 10px rgba(255, 110, 0, 0.8);
+      vertical-align: middle;
+    }
+
+    /* Gör så att bakgrunderna syns runt hela sidan */
+    body.theme-active {
+      background: transparent !important;
+    }
   </style>
     <link rel="manifest" href="./manifest.json">
   <script>
@@ -372,7 +423,6 @@
 </script>
  <script>
   (() => {
-    // 1. Skapa terminal-fönstret
     const term = document.createElement('div');
     term.id = 'secret-terminal';
     term.style.cssText = `
@@ -421,8 +471,8 @@
     const logoMark = document.querySelector('.mark');
     const titleEl = document.querySelector('.brand h1');
 
-    let matrixInterval = null;
-    let matrixCanvas = null;
+    let bgInterval = null;
+    let bgCanvas = null;
     let expireTimeout = null;
 
     function toggleTerminal() {
@@ -439,82 +489,146 @@
       output.scrollTop = output.scrollHeight;
     }
 
-    // 2. Funktioner för 10-minuters Matrix-admin
-    function stopMatrixMode() {
-      clearInterval(matrixInterval);
+    // Stänger av aktivt tema (Matrix eller Atari)
+    function stopThemeMode() {
+      clearInterval(bgInterval);
       clearTimeout(expireTimeout);
-      if (matrixCanvas) {
-        matrixCanvas.remove();
-        matrixCanvas = null;
+      if (bgCanvas) {
+        bgCanvas.remove();
+        bgCanvas = null;
       }
-      document.body.classList.remove('matrix-active');
-      if (logoMark) logoMark.classList.remove('matrix-logo');
+      document.body.classList.remove('theme-active');
+      if (logoMark) logoMark.classList.remove('matrix-logo', 'atari-logo');
       if (titleEl) titleEl.textContent = 'RetroEmu';
-      localStorage.removeItem('retroemu_matrix_until');
+      localStorage.removeItem('retroemu_theme_data');
     }
 
-    function startMatrixMode(durationMs) {
-      stopMatrixMode();
+    // Startar antingen 'matrix' eller 'atari' i vald tid
+    function startThemeMode(mode, durationMs) {
+      stopThemeMode();
 
       const expiresAt = Date.now() + durationMs;
-      localStorage.setItem('retroemu_matrix_until', expiresAt);
+      localStorage.setItem('retroemu_theme_data', JSON.stringify({ mode, expiresAt }));
 
-      document.body.classList.add('matrix-active');
-      if (logoMark) logoMark.classList.add('matrix-logo');
-      if (titleEl) titleEl.innerHTML = 'RetroEmu <span class="matrix-badge">MATRIX</span>';
+      document.body.classList.add('theme-active');
 
-      // Skapa fallande Matrix-bakgrund
-      matrixCanvas = document.createElement('canvas');
-      matrixCanvas.style.cssText = `
+      bgCanvas = document.createElement('canvas');
+      bgCanvas.style.cssText = `
         position: fixed;
         inset: 0;
         width: 100%;
         height: 100%;
         z-index: -1;
         pointer-events: none;
-        background: #020804;
       `;
-      document.body.appendChild(matrixCanvas);
+      document.body.appendChild(bgCanvas);
 
-      const ctx = matrixCanvas.getContext('2d');
-      matrixCanvas.width = window.innerWidth;
-      matrixCanvas.height = window.innerHeight;
+      const ctx = bgCanvas.getContext('2d');
+      bgCanvas.width = window.innerWidth;
+      bgCanvas.height = window.innerHeight;
 
-      const chars = '01RETROEMUKATAKANAアイウエオカキクケコサシスセソ';
-      const fontSize = 14;
-      const columns = Math.floor(matrixCanvas.width / fontSize);
-      const drops = Array(columns).fill(1);
+      if (mode === 'matrix') {
+        if (logoMark) logoMark.classList.add('matrix-logo');
+        if (titleEl) titleEl.innerHTML = 'RetroEmu <span class="matrix-badge">MATRIX</span>';
+        bgCanvas.style.background = '#020804';
 
-      matrixInterval = setInterval(() => {
-        ctx.fillStyle = 'rgba(2, 8, 4, 0.08)';
-        ctx.fillRect(0, 0, matrixCanvas.width, matrixCanvas.height);
-        ctx.fillStyle = '#00ff41';
-        ctx.font = fontSize + 'px monospace';
+        const chars = '01RETROEMUKATAKANAアイウエオカキクケコサシスセソ';
+        const fontSize = 14;
+        const columns = Math.floor(bgCanvas.width / fontSize);
+        const drops = Array(columns).fill(1);
 
-        for (let i = 0; i < drops.length; i++) {
-          const text = chars[Math.floor(Math.random() * chars.length)];
-          ctx.fillText(text, i * fontSize, drops[i] * fontSize);
-          if (drops[i] * fontSize > matrixCanvas.height && Math.random() > 0.975) {
-            drops[i] = 0;
+        bgInterval = setInterval(() => {
+          ctx.fillStyle = 'rgba(2, 8, 4, 0.08)';
+          ctx.fillRect(0, 0, bgCanvas.width, bgCanvas.height);
+          ctx.fillStyle = '#00ff41';
+          ctx.font = fontSize + 'px monospace';
+
+          for (let i = 0; i < drops.length; i++) {
+            const text = chars[Math.floor(Math.random() * chars.length)];
+            ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+            if (drops[i] * fontSize > bgCanvas.height && Math.random() > 0.975) {
+              drops[i] = 0;
+            }
+            drops[i]++;
           }
-          drops[i]++;
-        }
-      }, 45);
+        }, 45);
 
-      // Stäng av automatiskt efter 10 minuter
+      } else if (mode === 'atari') {
+        if (logoMark) logoMark.classList.add('atari-logo');
+        if (titleEl) titleEl.innerHTML = 'RetroEmu <span class="atari-badge">ATARI 2600</span>';
+        bgCanvas.style.background = '#12041c';
+
+        let offset = 0;
+        bgInterval = setInterval(() => {
+          const w = bgCanvas.width;
+          const h = bgCanvas.height;
+          const horizon = h * 0.52;
+
+          // Mörk lila-orange himmel
+          const sky = ctx.createLinearGradient(0, 0, 0, horizon);
+          sky.addColorStop(0, '#0d0214');
+          sky.addColorStop(1, '#3b0a2a');
+          ctx.fillStyle = sky;
+          ctx.fillRect(0, 0, w, horizon);
+
+          // Klassisk randig 80-tals Atari-sol
+          const sunRadius = Math.min(w, h) * 0.16;
+          const sunGrad = ctx.createLinearGradient(0, horizon - sunRadius * 1.6, 0, horizon);
+          sunGrad.addColorStop(0, '#ffe600');
+          sunGrad.addColorStop(0.5, '#ff7700');
+          sunGrad.addColorStop(1, '#e61938');
+          ctx.fillStyle = sunGrad;
+          ctx.beginPath();
+          ctx.arc(w / 2, horizon - sunRadius * 0.35, sunRadius, Math.PI, 0);
+          ctx.fill();
+
+          // Svarta ränder genom solen
+          ctx.fillStyle = '#29071e';
+          for (let y = 0; y < sunRadius; y += 14) {
+            ctx.fillRect(w / 2 - sunRadius, horizon - y, sunRadius * 2, y * 0.14);
+          }
+
+          // Mark med rullande neonrutnät
+          ctx.fillStyle = '#14031f';
+          ctx.fillRect(0, horizon, w, h - horizon);
+
+          ctx.strokeStyle = '#ff6a00';
+          ctx.lineWidth = 1.5;
+
+          // Vertikala perspektivlinjer
+          for (let x = -w; x <= w * 2; x += 70) {
+            ctx.beginPath();
+            ctx.moveTo(w / 2 + (x - w / 2) * 0.15, horizon);
+            ctx.lineTo(x, h);
+            ctx.stroke();
+          }
+
+          // Horisontella rullande linjer
+          offset = (offset + 1.5) % 30;
+          for (let y = horizon + offset; y < h; y += 30) {
+            ctx.beginPath();
+            ctx.moveTo(0, y);
+            ctx.lineTo(w, y);
+            ctx.stroke();
+          }
+        }, 40);
+      }
+
       expireTimeout = setTimeout(() => {
-        stopMatrixMode();
-        printLine('Tiden har gått ut (10 min). Matrix-läge avslutat.', '#ff6666');
+        stopThemeMode();
+        printLine('Tiden har gått ut (10 min). Standardläge återställt.', '#ff6666');
       }, durationMs);
     }
 
-    // Återuppta Matrix-läget om sidan laddas om innan 10 minuter gått
-    const savedExpiry = Number(localStorage.getItem('retroemu_matrix_until'));
-    if (savedExpiry && savedExpiry > Date.now()) {
-      startMatrixMode(savedExpiry - Date.now());
-    }
+    // Återuppta sparat tema vid omladdning om tiden inte gått ut
+    try {
+      const saved = JSON.parse(localStorage.getItem('retroemu_theme_data'));
+      if (saved && saved.expiresAt > Date.now()) {
+        startThemeMode(saved.mode, saved.expiresAt - Date.now());
+      }
+    } catch (e) {}
 
-    // 3. Öppna terminal med Ctrl + K eller 5 klick på R-loggan
+    // Öppna terminal med Ctrl + K eller 5 klick på R-loggan
     document.addEventListener('keydown', (e) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
@@ -541,7 +655,7 @@
 
     closeBtn.addEventListener('click', toggleTerminal);
 
-    // 4. Kommandon i terminalen
+    // Kommandon i terminalen
     input.addEventListener('keydown', (e) => {
       if (e.key !== 'Enter') return;
       const raw = input.value.trim();
@@ -553,34 +667,36 @@
 
       if (cmd === 'help') {
         printLine('Tillgängliga kommandon:');
-        printLine('  admin   - Aktiverar Matrix-bakgrund & logga i 10 min');
-        printLine('  stop    - Stänger av Matrix-läget direkt');
+        printLine('  neo99   - Aktiverar Matrix-bakgrund & logga i 10 min');
+        printLine('  atari   - Aktiverar 80-tals Atari-bakgrund & logga i 10 min');
+        printLine('  stop    - Stänger av aktivt tema direkt');
         printLine('  time    - Visar hur många minuter som återstår');
         printLine('  clear   - Rensar skärmen');
         printLine('  exit    - Stänger terminalen');
-      } else if (cmd === 'admin') {
-        startMatrixMode(10 * 60 * 1000);
-        printLine('Matrix-läge aktiverat i 10 minuter!', '#00ff41');
+      } else if (cmd === 'neo99') {
+        startThemeMode('matrix', 10 * 60 * 1000);
+        printLine('Matrix-läge (neo99) aktiverat i 10 minuter!', '#00ff41');
+      } else if (cmd === 'atari') {
+        startThemeMode('atari', 10 * 60 * 1000);
+        printLine('Atari 2600-läge aktiverat i 10 minuter!', '#ff8800');
       } else if (cmd === 'stop') {
-        stopMatrixMode();
-        printLine('Matrix-läge avstängt.', '#ff6666');
+        stopThemeMode();
+        printLine('Temat har stängts av.', '#ff6666');
       } else if (cmd === 'time') {
-        const exp = Number(localStorage.getItem('retroemu_matrix_until'));
-        if (exp && exp > Date.now()) {
-          const minsLeft = Math.ceil((exp - Date.now()) / 60000);
-          printLine(`Tid kvar: ca ${minsLeft} minut(er).`, '#00ff41');
-        } else {
-          printLine('Inget aktivt Matrix-läge just nu.');
+        try {
+          const saved = JSON.parse(localStorage.getItem('retroemu_theme_data'));
+          if (saved && saved.expiresAt > Date.now()) {
+            const minsLeft = Math.ceil((saved.expiresAt - Date.now()) / 60000);
+            printLine(`Aktivt läge: ${saved.mode.toUpperCase()} (${minsLeft} min kvar).`, '#66ff66');
+          } else {
+            printLine('Inget aktivt tema just nu.');
+          }
+        } catch (e) {
+          printLine('Inget aktivt tema just nu.');
         }
       } else if (cmd === 'clear') {
         output.innerHTML = '';
       } else if (cmd === 'exit') {
-        toggleTerminal();
-      } else {
-        printLine(`Okänt kommando: "${raw}". Skriv "help" för hjälp.`, '#ff6666');
-      }
-    });
-  })();
-</script>   
+        toggleTerminal();   
 </body>
 </html>
